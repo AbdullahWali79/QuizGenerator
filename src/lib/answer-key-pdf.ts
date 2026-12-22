@@ -86,7 +86,7 @@ export function createAnswerKeyPdf(
       reviewOptionText(question.options, answerKey[index] ?? -1),
       statText(stats[index]),
     ]),
-    headStyles: { fillColor: [75, 48, 117] },
+    headStyles: { fillColor: [11, 79, 216] },
     styles: { fontSize: 8.5, overflow: "linebreak", cellPadding: 2.5, valign: "top" },
     columnStyles: { 0: { cellWidth: 10 }, 1: { cellWidth: 92 }, 2: { cellWidth: 45 }, 3: { cellWidth: 35 } },
     margin: { top: 18, bottom: 18, left: 14, right: 14 },

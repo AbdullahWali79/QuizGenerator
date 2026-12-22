@@ -79,7 +79,7 @@ export function createResultsPdf(title: string, adminEmail: string, rows: Array<
   buckets.forEach((count, i) => {
     const h = (count / maxB) * chartH;
     const x = 20 + i * 36;
-    doc.setFillColor(75, 48, 117);
+    doc.setFillColor(11, 79, 216);
     doc.rect(x, chartTop + chartH - h, 24, h, "F");
     doc.setFontSize(8);
     doc.text(String(count), x + 10, chartTop + chartH - h - 2);
@@ -103,7 +103,7 @@ export function createResultsPdf(title: string, adminEmail: string, rows: Array<
         gradeLabel(row.score, row.total),
         `${formatDuration(row.time_taken_ms)}${tiedWith > 0 ? `\n(same score as ${tiedWith} other${tiedWith === 1 ? "" : "s"}; picked by time)` : ""}`,
       ]),
-      headStyles: { fillColor: [75, 48, 117] },
+      headStyles: { fillColor: [11, 79, 216] },
       styles: { fontSize: 8, overflow: "linebreak", cellPadding: 1.8 },
       columnStyles: { 0: { cellWidth: 28, fontStyle: "bold" }, 1: { cellWidth: 52 }, 2: { cellWidth: 24 }, 3: { cellWidth: 18 }, 4: { cellWidth: 16 }, 5: { cellWidth: 44 } },
       margin: { top: 18, bottom: 18, left: 14, right: 14 },
@@ -129,7 +129,7 @@ export function createResultsPdf(title: string, adminEmail: string, rows: Array<
       gradeLabel(breakdown.score, breakdown.total),
       String(r.focus_violations ?? 0),
     ]),
-    headStyles: { fillColor: [75, 48, 117] },
+    headStyles: { fillColor: [11, 79, 216] },
     styles: { fontSize: 7.5, overflow: "linebreak", cellPadding: 1.5 },
     columnStyles: {
       0: { cellWidth: 8 },
@@ -160,7 +160,7 @@ export function createResultsPdf(title: string, adminEmail: string, rows: Array<
         `${disableReasonLabel(row.reason)}${row.reason === "absent" ? " (not in the university)" : ""}${row.submitted ? "\n(marks hidden)" : ""}`,
         row.disabled_at === null ? "" : new Date(row.disabled_at).toLocaleString(),
       ]),
-      headStyles: { fillColor: [75, 48, 117] },
+      headStyles: { fillColor: [11, 79, 216] },
       styles: { fontSize: 9, overflow: "linebreak", cellPadding: 3 },
       columnStyles: { 0: { cellWidth: 10 }, 1: { cellWidth: 62 }, 2: { cellWidth: 26 }, 3: { cellWidth: 46 }, 4: { cellWidth: 38 } },
       margin: { top: 18, bottom: 18 },
@@ -177,7 +177,7 @@ export function createResultsPdf(title: string, adminEmail: string, rows: Array<
       `${report.student_name}\n${report.email}`, report.roll_number,
       focusEventLabel(report.event_type), new Date(report.occurred_at).toLocaleString(),
     ]),
-    headStyles: { fillColor: [75, 48, 117] },
+    headStyles: { fillColor: [11, 79, 216] },
     styles: { fontSize: 9, overflow: "linebreak", cellPadding: 3 },
     columnStyles: { 0: { cellWidth: 62 }, 1: { cellWidth: 24 }, 2: { cellWidth: 52 }, 3: { cellWidth: 44 } },
     margin: { top: 18, bottom: 18 },
@@ -197,7 +197,7 @@ export function createResultsPdf(title: string, adminEmail: string, rows: Array<
       startY: 34,
       head: [["Student / Roll No", "Question", "Selected option", "Justification"]],
       body: reasonRows,
-      headStyles: { fillColor: [75, 48, 117] },
+      headStyles: { fillColor: [11, 79, 216] },
       styles: { fontSize: 8, overflow: "linebreak", cellPadding: 3 },
       columnStyles: { 0: { cellWidth: 36 }, 1: { cellWidth: 48 }, 2: { cellWidth: 36 }, 3: { cellWidth: 62 } },
       margin: { top: 18, bottom: 18 },
@@ -285,7 +285,7 @@ export function createJustificationsPdf(title: string, adminEmail: string, rows:
           : [String(response.question_index + 1), response.question, response.selected_option, response.justification])),
         ...silent.map((qi) => [String(qi + 1), "(no justification saved)", "-", "-", flagCell(qi)]),
       ],
-      headStyles: { fillColor: [75, 48, 117] },
+      headStyles: { fillColor: [11, 79, 216] },
       styles: { fontSize: 8.5, overflow: "linebreak", cellPadding: 2.5, valign: "top" },
       columnStyles: showFlags
         ? { 0: { cellWidth: 10 }, 1: { cellWidth: 50 }, 2: { cellWidth: 34 }, 3: { cellWidth: 52 }, 4: { cellWidth: 36 } }
