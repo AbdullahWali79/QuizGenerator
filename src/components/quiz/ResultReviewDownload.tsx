@@ -13,6 +13,7 @@ import {
   reviewOutcome,
   reviewUnavailableText,
 } from "@/lib/result-review";
+import { fetchQuizWatermark } from "@/lib/watermark";
 import type { AvailableReview } from "@/lib/result-review";
 
 const OUTCOME_STYLE = {
@@ -95,11 +96,13 @@ export function ResultReviewDownload({ quizId }: { quizId: string }): ReactEleme
             if (!data.available) {
               return;
             }
-            try {
-              downloadReviewPdf(data);
-            } catch {
-              toast.error("Could not create the PDF. Try again.");
-            }
+            void (async (): Promise<void> => {
+              try {
+                downloadReviewPdf(data, await fetchQuizWatermark(quizId));
+              } catch {
+                toast.error("Could not create the PDF. Try again.");
+              }
+            })();
           }}
         >
           <FileDown className="size-4" /> Download review PDF

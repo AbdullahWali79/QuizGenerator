@@ -2,6 +2,7 @@ import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
 import { z } from "zod";
 import { reviewOptionText } from "./result-review";
+import { stampWatermark } from "./watermark";
 
 export interface KeyQuestion {
   q: string;
@@ -106,8 +107,10 @@ export function downloadAnswerKeyPdf(
   answerKey: ReadonlyArray<number>,
   stats: ReadonlyArray<QuestionStat>,
   submittedCount: number,
+  watermark: string,
 ): void {
   const doc = createAnswerKeyPdf(title, questions, answerKey, stats, submittedCount);
+  stampWatermark(doc, watermark);
   const safe = title.replaceAll(/[^a-z0-9]+/giu, "-").replaceAll(/^-+|-+$/gu, "").toLowerCase();
   doc.save(`answer-key-${safe === "" ? "quiz" : safe}.pdf`);
 }

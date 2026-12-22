@@ -21,6 +21,7 @@ export type Database = {
           display_name: string
           email: string
           logo: string
+          watermark: string
         }
         ComputedFields: never
         Insert: {
@@ -304,12 +305,14 @@ export type Database = {
       delete_admin_quiz_files: { Args: { p_admin_email: string }; Returns: Json }
       my_package: { Args: Record<PropertyKey, never>; Returns: Json }
       quiz_logo: { Args: { p_quiz_id: string }; Returns: string | null }
+      quiz_watermark: { Args: { p_quiz_id: string }; Returns: string | null }
       request_package: {
         Args: { p_account_holder: string; p_bank_name: string; p_plan: string; p_transaction_id: string }
         Returns: string
       }
       review_package_payment: { Args: { p_approve: boolean; p_id: string; p_note?: string }; Returns: undefined }
       set_admin_logo: { Args: { p_logo: string }; Returns: undefined }
+      set_admin_watermark: { Args: { p_text: string }; Returns: undefined }
       set_payment_info: {
         Args: { p_account_number: string; p_account_title: string; p_bank_name: string; p_note: string }
         Returns: undefined

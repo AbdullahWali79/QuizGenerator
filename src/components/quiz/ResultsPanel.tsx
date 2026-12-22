@@ -10,6 +10,7 @@ import { getNeon } from "@/integrations/neon/client";
 import { gradeLabel, scoreBuckets } from "@/lib/quiz-parse";
 import { buildBreakdown, formatScore, savedAnswers } from "@/lib/quiz-results";
 import { downloadJustificationsPdf, downloadResultsPdf } from "@/lib/results-pdf";
+import { fetchQuizWatermark } from "@/lib/watermark";
 import { focusEventLabel } from "@/lib/quiz-session";
 import { attachFlags, flagText } from "@/lib/quiz-flags";
 import { RetakeRequests } from "@/components/quiz/RetakeRequests";
@@ -157,7 +158,7 @@ export function ResultsPanel({
             setDownloading(true);
             void (async (): Promise<void> => {
               try {
-                await downloadResultsPdf(title, adminEmail, rows.map((row) => ({ ...row, focus_violations: violationCount(row.email) })), events, disabledRows);
+                await downloadResultsPdf(title, adminEmail, rows.map((row) => ({ ...row, focus_violations: violationCount(row.email) })), events, disabledRows, await fetchQuizWatermark(quizId));
               } catch (error) {
                 toast.error(error instanceof Error ? `Could not download PDF: ${error.message}` : "Could not download the report. Please try again.");
               } finally {
@@ -247,11 +248,13 @@ export function ResultsPanel({
               variant="outline"
               size="sm"
               onClick={() => {
-                try {
-                  downloadJustificationsPdf(title, adminEmail, flaggedRows);
-                } catch (error) {
-                  toast.error(error instanceof Error ? `Could not download PDF: ${error.message}` : "Could not download the justifications. Please try again.");
-                }
+                void (async (): Promise<void> => {
+                  try {
+                    downloadJustificationsPdf(title, adminEmail, flaggedRows, await fetchQuizWatermark(quizId));
+                  } catch (error) {
+                    toast.error(error instanceof Error ? `Could not download PDF: ${error.message}` : "Could not download the justifications. Please try again.");
+                  }
+                })();
               }}
             >
               <FileDown className="size-4" /> Download justifications PDF

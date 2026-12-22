@@ -1,5 +1,6 @@
 import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
+import { stampWatermark } from "@/lib/watermark";
 import { z } from "zod";
 import { gradeLabel } from "./quiz-parse";
 
@@ -122,8 +123,9 @@ export function createReviewPdf(review: AvailableReview): jsPDF {
   return doc;
 }
 
-export function downloadReviewPdf(review: AvailableReview): void {
+export function downloadReviewPdf(review: AvailableReview, watermark: string): void {
   const doc = createReviewPdf(review);
+  stampWatermark(doc, watermark);
   const safe = `${review.title}-${review.roll_number}`.replaceAll(/[^a-z0-9]+/giu, "-").replaceAll(/^-+|-+$/gu, "").toLowerCase();
   doc.save(`review-${safe === "" ? "quiz" : safe}.pdf`);
 }

@@ -34,6 +34,7 @@ export const PLANS: ReadonlyArray<Plan> = [
       "Everything in Basic",
       "Your own logo on your admin page",
       "Your own logo on the quiz page your students see",
+      "Your own watermark on the quiz page and on all quiz PDFs",
       "Priority support from We Connect Innovative Solutions",
     ],
   },
@@ -73,6 +74,8 @@ export interface MyPackage {
   pending: PendingPayment | null;
   lastRejected: RejectedPayment | null;
   logo: string;
+  // null until docs/sql/0023_admin_watermark.sql is applied.
+  watermark: string | null;
   bank: BankDetails;
 }
 
@@ -84,6 +87,7 @@ const myPackageSchema = z.object({
     .nullable(),
   last_rejected: z.object({ plan: z.string(), transaction_id: z.string(), review_note: z.string() }).nullable(),
   logo: z.string(),
+  watermark: z.string().optional(),
   bank: z
     .object({ bank_name: z.string(), account_title: z.string(), account_number: z.string(), note: z.string() })
     .nullable(),
@@ -116,6 +120,7 @@ export function parseMyPackage(data: Json): MyPackage {
             reviewNote: root.last_rejected.review_note,
           },
     logo: root.logo,
+    watermark: root.watermark ?? null,
     bank: {
       bankName: root.bank?.bank_name ?? "",
       accountTitle: root.bank?.account_title ?? "",

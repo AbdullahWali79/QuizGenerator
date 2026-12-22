@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { getNeon } from "@/integrations/neon/client";
 import { PLANS, formatRupees, planName, prepareLogo } from "@/lib/packages";
 import type { MyPackage, PlanId } from "@/lib/packages";
+import { MAX_WATERMARK_LENGTH } from "@/lib/watermark";
 
 function formatDate(value: string): string {
   return new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
@@ -215,6 +216,63 @@ function LogoEditor({ pkg }: { pkg: MyPackage }): ReactElement {
   );
 }
 
+function WatermarkEditor({ saved }: { saved: string }): ReactElement {
+  const queryClient = useQueryClient();
+  const [text, setText] = useState(saved);
+  const save = useMutation({
+    mutationFn: async (value: string) => {
+      const { error } = await getNeon().rpc("set_admin_watermark", { p_text: value });
+      if (error !== null) {
+        throw new Error(error.message);
+      }
+    },
+    onSuccess: (_, value) => {
+      setText(value);
+      toast.success(value === "" ? "Watermark removed" : "Watermark saved");
+      void queryClient.invalidateQueries({ queryKey: ["my-package"] });
+      void queryClient.invalidateQueries({ queryKey: ["quiz-watermark"] });
+    },
+    onError: (e) => {
+      toast.error(e.message);
+    },
+  });
+  return (
+    <form
+      className="space-y-3 rounded-xl border border-border p-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        save.mutate(text.trim());
+      }}
+    >
+      <div>
+        <Label htmlFor="own-watermark" className="text-base font-semibold">Your watermark</Label>
+        <p className="text-sm text-muted-foreground">
+          Optional. Shown faintly on the quiz page your students see and on every page of your quiz PDFs.
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Input
+          id="own-watermark"
+          dir="auto"
+          className="min-w-48 flex-1"
+          value={text}
+          maxLength={MAX_WATERMARK_LENGTH}
+          placeholder="e.g. your school name"
+          onChange={(e) => { setText(e.target.value); }}
+        />
+        <Button type="submit" size="sm" variant="outline" className="h-9" disabled={save.isPending || text.trim() === saved}>
+          {save.isPending ? "Saving..." : "Save watermark"}
+        </Button>
+        {saved === "" ? null : (
+          <Button type="button" size="sm" variant="ghost" className="h-9 text-destructive" disabled={save.isPending} onClick={() => { save.mutate(""); }}>
+            <Trash2 className="size-4" /> Remove
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+}
+
 export function PackagePanel({ pkg, title = "Your package" }: { pkg: MyPackage; title?: string }): ReactElement {
   const [showBuy, setShowBuy] = useState(false);
   const canBuy = pkg.pending === null;
@@ -252,6 +310,7 @@ export function PackagePanel({ pkg, title = "Your package" }: { pkg: MyPackage; 
       )}
       {buyOpen ? <BuyForm pkg={pkg} /> : null}
       {pkg.plan === "pro" ? <LogoEditor pkg={pkg} /> : null}
+      {pkg.plan === "pro" && pkg.watermark !== null ? <WatermarkEditor saved={pkg.watermark} /> : null}
     </section>
   );
 }

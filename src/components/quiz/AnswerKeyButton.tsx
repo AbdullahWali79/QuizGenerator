@@ -8,15 +8,17 @@ import { getNeon } from "@/integrations/neon/client";
 import { questionsSchema } from "@/lib/quiz-parse";
 import { savedAnswers } from "@/lib/quiz-results";
 import { downloadAnswerKeyPdf, questionStats } from "@/lib/answer-key-pdf";
+import { fetchQuizWatermark } from "@/lib/watermark";
 
 const keySchema = z.object({ questions: questionsSchema, answer_key: z.array(z.number()) });
 const indicesSchema = z.array(z.number().int().nonnegative());
 
 async function buildAnswerKey(quizId: string, title: string): Promise<void> {
-  const [quiz, attempts, sessions] = await Promise.all([
+  const [quiz, attempts, sessions, watermark] = await Promise.all([
     getNeon().from("quizzes").select("questions, answer_key").eq("id", quizId).single(),
     getNeon().from("attempts").select("user_id, answers").eq("quiz_id", quizId),
     getNeon().from("quiz_student_sessions").select("user_id, question_indices").eq("quiz_id", quizId),
+    fetchQuizWatermark(quizId),
   ]);
   if (quiz.error !== null) {
     throw new Error(quiz.error.message);
@@ -36,7 +38,7 @@ async function buildAnswerKey(quizId: string, title: string): Promise<void> {
   );
   const submitted = attempts.data.map((row) => ({ user_id: row.user_id, answers: savedAnswers(row.answers) }));
   const stats = questionStats(key.answer_key, submitted, indicesByUser);
-  downloadAnswerKeyPdf(title, key.questions, key.answer_key, stats, submitted.length);
+  downloadAnswerKeyPdf(title, key.questions, key.answer_key, stats, submitted.length, watermark);
 }
 
 // Teacher-only: the answer key is read from the quizzes table, which students cannot select.

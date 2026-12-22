@@ -10,6 +10,7 @@ import { enterQuizFullscreen, QuizFocusMode } from "@/components/quiz/QuizFocusM
 import type { FocusViolation } from "@/components/quiz/QuizFocusMode";
 import { QuizQuestionRunner } from "@/components/quiz/QuizQuestionRunner";
 import { QuizWatermark } from "@/components/quiz/QuizWatermark";
+import { fetchQuizWatermark } from "@/lib/watermark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -88,6 +89,11 @@ function QuizPage(): ReactElement {
     },
   });
   const logo = ownerLogo.data ?? "";
+  const ownerWatermark = useQuery({
+    queryKey: ["quiz-watermark", quizId],
+    staleTime: 10 * 60_000,
+    queryFn: () => fetchQuizWatermark(quizId),
+  });
   const studentEmail = me.data?.email ?? "";
   const storageKey = studentEmail === "" ? null : progressKey(quizId, studentEmail);
   const [name, setName] = useState("");
@@ -803,7 +809,7 @@ function QuizPage(): ReactElement {
     return (
       <>
         {connectionLost ? <ConnectionLostBanner lastSeenAt={lastHeartbeatAt.current} now={now} /> : null}
-        <QuizWatermark name={name} roll={roll} email={studentEmail} />
+        <QuizWatermark name={name} roll={roll} email={studentEmail} ownerText={ownerWatermark.data ?? ""} />
         {logo === "" ? null : <img src={logo} alt="Logo" className="mx-auto mb-4 h-12 w-auto object-contain" />}
         <QuizQuestionRunner
         title={q.title ?? "Quiz"}

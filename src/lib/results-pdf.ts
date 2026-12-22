@@ -1,5 +1,6 @@
 import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
+import { stampWatermark } from "@/lib/watermark";
 import { z } from "zod";
 import type { justificationResponsesSchema } from "./quiz-justification";
 import { gradeLabel } from "./quiz-parse";
@@ -310,14 +311,16 @@ function saveBlob(blob: Blob, filename: string): void {
   }, 30_000);
 }
 
-export async function downloadResultsPdf(title: string, adminEmail: string, rows: Array<ResultRow>, reports: Array<FocusReportRow> = [], disabled: Array<DisabledRow> = []): Promise<void> {
+export async function downloadResultsPdf(title: string, adminEmail: string, rows: Array<ResultRow>, reports: Array<FocusReportRow>, disabled: Array<DisabledRow>, watermark: string): Promise<void> {
   const doc = await createResultsPdf(title, adminEmail, rows, reports, disabled);
+  stampWatermark(doc, watermark);
   const safe = title.replaceAll(/[^a-z0-9]+/giu, "-").replaceAll(/^-+|-+$/gu, "").toLowerCase();
   saveBlob(doc.output("blob"), `result-${safe === "" ? "quiz" : safe}.pdf`);
 }
 
-export function downloadJustificationsPdf(title: string, adminEmail: string, rows: Array<ResultRow>): void {
+export function downloadJustificationsPdf(title: string, adminEmail: string, rows: Array<ResultRow>, watermark: string): void {
   const doc = createJustificationsPdf(title, adminEmail, rows);
+  stampWatermark(doc, watermark);
   const safe = title.replaceAll(/[^a-z0-9]+/giu, "-").replaceAll(/^-+|-+$/gu, "").toLowerCase();
   saveBlob(doc.output("blob"), `justifications-${safe === "" ? "quiz" : safe}.pdf`);
 }
