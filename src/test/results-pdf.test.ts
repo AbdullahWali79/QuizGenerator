@@ -10,10 +10,10 @@ describe("complete quiz PDF", () => {
     expect(doc.getNumberOfPages()).toBe(3);
   });
   it("includes focus violations with quiz title even without submitted results", async () => {
-    const doc = await createResultsPdf("Science quiz", "admin@example.com", [], [{ student_name: "Abdullah", roll_number: "1232", email: "student@example.com", event_type: "keyboard_shortcut", occurred_at: "2026-12-03T11:31:17Z" }]);
+    const doc = await createResultsPdf("Science quiz", "admin@example.com", [], [{ student_name: "Ahmed", roll_number: "1232", email: "student@example.com", event_type: "keyboard_shortcut", occurred_at: "2026-12-03T11:31:17Z" }]);
     const pdf = doc.output();
     expect(pdf).toContain("Quiz Result: Science quiz");
-    expect(pdf).toContain("Abdullah");
+    expect(pdf).toContain("Ahmed");
     expect(pdf).toContain("1232");
     expect(pdf).toContain("Restricted keyboard shortcut");
     expect(doc.getNumberOfPages()).toBe(2);

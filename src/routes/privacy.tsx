@@ -107,9 +107,14 @@ function PrivacyPage(): ReactElement {
         <section className="space-y-2 text-sm leading-relaxed">
           <h2 className="font-display text-lg font-semibold">6. Contact Us</h2>
           <p className="text-muted-foreground">
-            For privacy questions or data deletion requests, contact the Quiz-WCIS administrator at{" "}
-            <a className="text-primary underline" href="mailto:i.alishba1342@gmail.com">
-              i.alishba1342@gmail.com
+            For privacy questions or data deletion requests, contact{" "}
+            <a
+              className="text-primary underline"
+              href="https://weconnectinnovativesolutions.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              We Connect Innovative Solutions
             </a>
             .
           </p>

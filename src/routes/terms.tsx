@@ -99,8 +99,13 @@ function TermsPage(): ReactElement {
           <h2 className="font-display text-lg font-semibold">6. Contact</h2>
           <p className="text-muted-foreground">
             Questions regarding these Terms may be directed to{" "}
-            <a className="text-primary underline" href="mailto:i.alishba1342@gmail.com">
-              i.alishba1342@gmail.com
+            <a
+              className="text-primary underline"
+              href="https://weconnectinnovativesolutions.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              We Connect Innovative Solutions
             </a>
             .
           </p>

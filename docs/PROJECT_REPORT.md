@@ -46,7 +46,7 @@ Ran `eslint . --quiet && oxlint` across 105 files (341 rules):
 ### 3.3 Production Build (`npm run build`)
 - Built client and SSR bundles with Vite (`v8.1.7`) and Nitro (`3.0.260603-beta`).
 - Output generated in `.output/` with Cloudflare Worker config at `.output/server/wrangler.json` and `.wrangler/deploy/config.json`.
-- Verified live deployment at `https://alishbaiqbal123-quizflow.i-alishba1342.workers.dev/` serving HTML (`200 OK`), CSS (`/assets/styles-Bi79V6of.css`, `200 OK`), and JS (`/assets/index-DiTpkh55.js`, `200 OK`).
+- Verified live deployment at `https://quizgenerator.cryptohawke01.workers.dev/` serving HTML (`200 OK`), CSS (`/assets/styles-Bi79V6of.css`, `200 OK`), and JS (`/assets/index-DiTpkh55.js`, `200 OK`).
 
 ---
 

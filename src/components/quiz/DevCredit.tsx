@@ -2,7 +2,6 @@ import { useLocation } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
 const DEVELOPER_URL = "https://weconnectinnovativesolutions.com/";
-const PORTFOLIO_URL = "https://alishbaiqbal123.vercel.app/";
 
 export function DevCredit(): ReactElement | null {
   const { pathname } = useLocation();
@@ -24,15 +23,6 @@ export function DevCredit(): ReactElement | null {
           className="transition-colors hover:text-primary hover:underline"
         >
           WeConnect Innovative Solutions
-        </a>
-        <span aria-hidden="true">&amp;</span>
-        <a
-          href={PORTFOLIO_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="transition-colors hover:text-primary hover:underline"
-        >
-          Alishba Iqbal
         </a>
       </div>
     </div>

@@ -20,12 +20,6 @@ const PORTFOLIO_ITEMS: ReadonlyArray<PortfolioItem> = [
     href: "https://weconnectinnovativesolutions.com/",
     image: "/images/weconnect-team.webp",
   },
-  {
-    name: "Alishba Iqbal",
-    role: "Lead Full Stack Engineer",
-    href: "https://alishbaiqbal123.vercel.app/",
-    image: "/images/developer.png",
-  },
 ];
 
 export function SignInCard(): ReactElement {
@@ -93,9 +87,9 @@ export function SignInCard(): ReactElement {
             id="dev-team-heading"
             className="mb-3 text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground"
           >
-            Development Team
+            Developed by
           </h2>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="mx-auto grid max-w-[14rem] grid-cols-1 gap-3">
             {PORTFOLIO_ITEMS.map((item) => (
               <a
                 key={item.href}
