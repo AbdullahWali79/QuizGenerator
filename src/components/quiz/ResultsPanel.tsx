@@ -6,7 +6,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { FileDown, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 import { gradeLabel, scoreBuckets } from "@/lib/quiz-parse";
 import { buildBreakdown, formatScore, savedAnswers } from "@/lib/quiz-results";
 import { downloadJustificationsPdf, downloadResultsPdf } from "@/lib/results-pdf";
@@ -36,14 +36,14 @@ export function ResultsPanel({
     queryFn: async () => {
       // Students who never pressed Submit get a result from their autosaved answers once the quiz is over
       // (docs/sql/0020). Not applied yet or not over yet: nothing happens.
-      await supabase.rpc("finalize_quiz_attempts", { _quiz_id: quizId });
+      await getNeon().rpc("finalize_quiz_attempts", { _quiz_id: quizId });
       const [attempts, sessions] = await Promise.all([
-        supabase
+        getNeon()
           .from("attempts")
           .select("id, user_id, student_name, roll_number, email, score, total, submitted_at, justifications, answers")
           .eq("quiz_id", quizId)
           .order("score", { ascending: false }),
-        supabase.from("quiz_student_sessions").select("user_id, started_at").eq("quiz_id", quizId),
+        getNeon().from("quiz_student_sessions").select("user_id, started_at").eq("quiz_id", quizId),
       ]);
       if (attempts.error !== null) {
         throw new Error(attempts.error.message);
@@ -79,14 +79,14 @@ export function ResultsPanel({
     queryKey: ["focus-violations", quizId],
     refetchInterval: 5000,
     queryFn: async () => {
-      const withQuestion = await supabase.from("quiz_focus_violations")
+      const withQuestion = await getNeon().from("quiz_focus_violations")
         .select("id, email, student_name, roll_number, event_type, occurred_at, question_index")
         .eq("quiz_id", quizId).order("occurred_at", { ascending: false });
       if (withQuestion.error === null) {
         return withQuestion.data;
       }
       // Before docs/sql/0019 there is no question_index column; the report still works, without question flags.
-      const { data: events, error } = await supabase.from("quiz_focus_violations")
+      const { data: events, error } = await getNeon().from("quiz_focus_violations")
         .select("id, email, student_name, roll_number, event_type, occurred_at")
         .eq("quiz_id", quizId).order("occurred_at", { ascending: false });
       if (error !== null) {

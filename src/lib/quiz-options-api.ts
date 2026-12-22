@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 import type { ReviewMode } from "./quiz-settings";
 
 // Settings added by docs/sql/0016_quiz_create_options.sql. They go through quiz_session_action
@@ -25,7 +25,7 @@ export const OPTIONS_SQL_MISSING = "This needs the database update docs/sql/0016
 export const MIN_SUBMIT_SQL_MISSING = "Minimum time before submit needs the database update docs/sql/0017_min_submit_time.sql.";
 
 export async function fetchQuizOptions(quizId: string): Promise<QuizOptions | null> {
-  const { data, error } = await supabase.rpc("quiz_session_action", { _quiz_id: quizId, _action: "settings" });
+  const { data, error } = await getNeon().rpc("quiz_session_action", { _quiz_id: quizId, _action: "settings" });
   if (error !== null) {
     // Before 0016 is applied the server answers "invalid session action".
     if (error.message.includes("invalid session action")) {
@@ -37,7 +37,7 @@ export async function fetchQuizOptions(quizId: string): Promise<QuizOptions | nu
 }
 
 export async function saveQuizOptions(quizId: string, patch: QuizOptionsPatch): Promise<QuizOptions> {
-  const { data, error } = await supabase.rpc("quiz_session_action", {
+  const { data, error } = await getNeon().rpc("quiz_session_action", {
     _quiz_id: quizId,
     _action: "settings_set",
     _name: JSON.stringify(patch),

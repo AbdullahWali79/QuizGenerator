@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 
 // Attendance and "disable student" from docs/sql/0018_student_attendance_disable.sql. They go through
 // quiz_session_action ('attendance' | 'disable' | 'enable', JSON in _name) because the generated Supabase
@@ -64,7 +64,7 @@ export function attendanceStateLabel(state: AttendanceState): string {
 }
 
 async function callAttendance(quizId: string, action: "attendance" | "disable" | "enable", payload: string): Promise<Array<AttendanceRow>> {
-  const { data, error } = await supabase.rpc("quiz_session_action", { _quiz_id: quizId, _action: action, _name: payload });
+  const { data, error } = await getNeon().rpc("quiz_session_action", { _quiz_id: quizId, _action: action, _name: payload });
   if (error !== null) {
     throw new Error(error.message.includes("invalid session action") ? ATTENDANCE_SQL_MISSING : error.message);
   }

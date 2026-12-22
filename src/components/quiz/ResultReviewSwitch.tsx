@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 import { quizSessionSchema } from "@/lib/quiz-session";
 import { fetchQuizOptions } from "@/lib/quiz-options-api";
 import type { ReviewMode } from "@/lib/quiz-settings";
@@ -19,7 +19,7 @@ async function loadReviewState(quizId: string): Promise<ReviewState | null> {
   if (options !== null) {
     return { enabled: options.review_enabled, mode: options.review_mode };
   }
-  const { data, error } = await supabase.rpc("quiz_session_action", { _quiz_id: quizId, _action: "status" });
+  const { data, error } = await getNeon().rpc("quiz_session_action", { _quiz_id: quizId, _action: "status" });
   if (error !== null) {
     throw new Error(error.message);
   }
@@ -40,7 +40,7 @@ export function ResultReviewSwitch({ quizId }: { quizId: string }): ReactElement
   });
   const toggle = useMutation({
     mutationFn: async (enabled: boolean) => {
-      const { data, error } = await supabase.rpc("quiz_session_action", {
+      const { data, error } = await getNeon().rpc("quiz_session_action", {
         _quiz_id: quizId,
         _action: enabled ? "review_on" : "review_off",
       });

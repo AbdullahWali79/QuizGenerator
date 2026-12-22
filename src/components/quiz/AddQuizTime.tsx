@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 import { MAX_EXTENSION_MINUTES, extendedDuration } from "@/lib/quiz-deadline";
 
 const QUICK_MINUTES = [5, 10, 15];
@@ -18,7 +18,7 @@ async function addQuizTime(quizId: string, currentMinutes: number, addMinutes: n
   if (!next.ok) {
     throw new Error(next.error);
   }
-  const { data, error } = await supabase
+  const { data, error } = await getNeon()
     .from("quizzes")
     .update({ duration_minutes: next.minutes })
     .eq("id", quizId)

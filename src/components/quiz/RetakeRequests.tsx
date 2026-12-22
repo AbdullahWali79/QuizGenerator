@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, CheckCheck, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 import { focusEventLabel } from "@/lib/quiz-session";
 
 // Interruptions a student cannot cause on purpose from inside focus mode: a lost connection or a
@@ -16,7 +16,7 @@ export function RetakeRequests({ quizId }: { quizId: string }): ReactElement {
     queryKey: ["retake-requests", quizId],
     refetchInterval: 3000,
     queryFn: async () => {
-      const { data, error } = await supabase.from("quiz_student_sessions")
+      const { data, error } = await getNeon().from("quiz_student_sessions")
         .select("user_id, email, student_name, roll_number, requested_at, attempt_number")
         .eq("quiz_id", quizId).eq("status", "requested").order("requested_at");
       if (error !== null) {
@@ -25,7 +25,7 @@ export function RetakeRequests({ quizId }: { quizId: string }): ReactElement {
       if (data.length === 0) {
         return [];
       }
-      const { data: events, error: eventsError } = await supabase.from("quiz_focus_violations")
+      const { data: events, error: eventsError } = await getNeon().from("quiz_focus_violations")
         .select("user_id, event_type, occurred_at")
         .eq("quiz_id", quizId).in("user_id", data.map((request) => request.user_id))
         .order("occurred_at", { ascending: false });
@@ -53,7 +53,7 @@ export function RetakeRequests({ quizId }: { quizId: string }): ReactElement {
   const approveConnectionLost = useMutation({
     mutationFn: async (userIds: Array<string>) => {
       const results = await Promise.all(userIds.map(async (userId) => {
-        const { error } = await supabase.rpc("review_quiz_retake", { _quiz_id: quizId, _user_id: userId, _approve: true });
+        const { error } = await getNeon().rpc("review_quiz_retake", { _quiz_id: quizId, _user_id: userId, _approve: true });
         return error === null;
       }));
       return { approved: results.filter(Boolean).length, total: userIds.length };
@@ -70,7 +70,7 @@ export function RetakeRequests({ quizId }: { quizId: string }): ReactElement {
   });
   const review = useMutation({
     mutationFn: async ({ userId, approve }: { userId: string; approve: boolean }) => {
-      const { error } = await supabase.rpc("review_quiz_retake", {
+      const { error } = await getNeon().rpc("review_quiz_retake", {
         _quiz_id: quizId, _user_id: userId, _approve: approve,
       });
       if (error !== null) {

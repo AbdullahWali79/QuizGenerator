@@ -17,7 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 import { rowsToQuiz, rowsToTrueFalseQuiz } from "@/lib/quiz-parse";
 import {
   REVIEW_MODES,
@@ -31,7 +31,6 @@ import {
 import type { ReviewMode } from "@/lib/quiz-settings";
 import { saveQuizOptions } from "@/lib/quiz-options-api";
 import type { QuizOptionsPatch } from "@/lib/quiz-options-api";
-import { broadcastQuizStarted } from "@/lib/quiz-lobby";
 import { ResultsPanel } from "./ResultsPanel";
 import { QuestionEditor } from "./QuestionEditor";
 import { DeleteQuizButton, QuizFilterBar } from "./QuizListTools";
@@ -89,7 +88,7 @@ export function QuizManager({
     queryKey: ["pending-retakes", adminFilter],
     refetchInterval: 5000,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await getNeon()
         .from("quiz_student_sessions")
         .select("quiz_id")
         .eq("status", "requested");
@@ -103,7 +102,7 @@ export function QuizManager({
   const quizzes = useQuery({
     queryKey: ["quizzes", adminFilter],
     queryFn: async (): Promise<Array<QuizRow>> => {
-      let q = supabase
+      let q = getNeon()
         .from("quizzes")
         .select(
           "id, title, status, question_count, duration_minutes, file_deleted, admin_email, created_at, requires_justification, questions_per_attempt, started_at",
@@ -153,7 +152,7 @@ export function QuizManager({
       if (submitAfter.error !== null || submitAfter.value === null) {
         throw new Error(submitAfter.error ?? "Enter the minimum time before submit");
       }
-      const { data: created, error } = await supabase.from("quizzes").insert({
+      const { data: created, error } = await getNeon().from("quizzes").insert({
         title: title.trim(),
         questions: parsed.questions.map((q) => ({ q: q.q, options: q.options })),
         answer_key: parsed.answerKey,
@@ -209,12 +208,9 @@ export function QuizManager({
           : args.action === "end"
             ? { status: "ended" }
             : { status: "ended", questions: [], answer_key: [], file_deleted: true };
-      const { error } = await supabase.from("quizzes").update(patch).eq("id", args.id);
+      const { error } = await getNeon().from("quizzes").update(patch).eq("id", args.id);
       if (error !== null) {
         throw new Error(error.message);
-      }
-      if (args.action === "start") {
-        void broadcastQuizStarted(args.id);
       }
     },
     onSuccess: () => {

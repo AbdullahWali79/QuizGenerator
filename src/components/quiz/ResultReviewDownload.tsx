@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Eye, EyeOff, FileDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 import { jitteredMs } from "@/lib/quiz-session";
 import {
   downloadReviewPdf,
@@ -64,7 +64,7 @@ export function ResultReviewDownload({ quizId }: { quizId: string }): ReactEleme
     retry: false,
     refetchInterval: (query) => (query.state.data?.available === true ? false : jitteredMs(45_000, 30_000)),
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("quiz_session_action", { _quiz_id: quizId, _action: "review" });
+      const { data, error } = await getNeon().rpc("quiz_session_action", { _quiz_id: quizId, _action: "review" });
       if (error !== null) {
         throw new Error(error.message);
       }

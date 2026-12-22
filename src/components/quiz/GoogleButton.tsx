@@ -1,13 +1,13 @@
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 
 export function GoogleButton(): ReactElement {
   const [busy, setBusy] = useState(false);
   async function signIn(): Promise<void> {
     setBusy(true);
-    const { error } = await supabase.auth.signInWithOAuth({
+    const { error } = await getNeon().auth.signInWithOAuth({
       provider: "google",
       options: {
         redirectTo: `${window.location.origin}/auth`,

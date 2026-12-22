@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 
 export type Role = "super_admin" | "admin" | "inactive_admin" | "student";
 
@@ -20,8 +20,8 @@ export function useMe(): UseQueryResult<Me> {
   return useQuery({
     queryKey: ["me"],
     queryFn: async (): Promise<Me> => {
-      const { data: userData } = await supabase.auth.getUser();
-      const { data, error } = await supabase.rpc("my_role");
+      const { data: userData } = await getNeon().auth.getUser();
+      const { data, error } = await getNeon().rpc("my_role");
       if (error !== null) {
         throw new Error(error.message);
       }

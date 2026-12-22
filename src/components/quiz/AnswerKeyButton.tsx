@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 import { questionsSchema } from "@/lib/quiz-parse";
 import { savedAnswers } from "@/lib/quiz-results";
 import { downloadAnswerKeyPdf, questionStats } from "@/lib/answer-key-pdf";
@@ -14,9 +14,9 @@ const indicesSchema = z.array(z.number().int().nonnegative());
 
 async function buildAnswerKey(quizId: string, title: string): Promise<void> {
   const [quiz, attempts, sessions] = await Promise.all([
-    supabase.from("quizzes").select("questions, answer_key").eq("id", quizId).single(),
-    supabase.from("attempts").select("user_id, answers").eq("quiz_id", quizId),
-    supabase.from("quiz_student_sessions").select("user_id, question_indices").eq("quiz_id", quizId),
+    getNeon().from("quizzes").select("questions, answer_key").eq("id", quizId).single(),
+    getNeon().from("attempts").select("user_id, answers").eq("quiz_id", quizId),
+    getNeon().from("quiz_student_sessions").select("user_id, question_indices").eq("quiz_id", quizId),
   ]);
   if (quiz.error !== null) {
     throw new Error(quiz.error.message);

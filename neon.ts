@@ -8,6 +8,7 @@ export default defineConfig({
     realtime: true,
   },
   auth: true,
+  dataApi: true,
   buckets: {
     uploads: { access: "private" },
   },

@@ -13,7 +13,7 @@ import { QuizWatermark } from "@/components/quiz/QuizWatermark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 import { questionsSchema, shuffledOrder } from "@/lib/quiz-parse";
 import { useMe } from "@/lib/session";
 import {
@@ -26,7 +26,6 @@ import {
   SERVER_SESSION_GRACE_MS,
   waitForOnline,
 } from "@/lib/quiz-session";
-import { subscribeToQuizStart } from "@/lib/quiz-lobby";
 import { remainingQuizMs, studentDeadlineMs, submitLockMs } from "@/lib/quiz-deadline";
 import type { StudentTiming } from "@/lib/quiz-deadline";
 import { clockOffsetMs } from "@/lib/server-clock";
@@ -121,7 +120,7 @@ function QuizPage(): ReactElement {
     const batch = pendingReports.current.slice();
     async function saveBatch(): Promise<void> {
       const results = await Promise.all(batch.map(async (report) => {
-        const first = await supabase.rpc("interrupt_quiz_session", {
+        const first = await getNeon().rpc("interrupt_quiz_session", {
           _quiz_id: quizId,
           _token: report.token,
           _event_type: report.event_type,
@@ -129,7 +128,7 @@ function QuizPage(): ReactElement {
         });
         // Before docs/sql/0019 the function has no question argument; the violation is still saved, without it.
         const { error } = first.error !== null && /could not find the function|PGRST202/iu.test(first.error.message)
-          ? await supabase.rpc("interrupt_quiz_session", { _quiz_id: quizId, _token: report.token, _event_type: report.event_type })
+          ? await getNeon().rpc("interrupt_quiz_session", { _quiz_id: quizId, _token: report.token, _event_type: report.event_type })
           : first;
         return { report, saved: error === null };
       }));
@@ -168,8 +167,8 @@ function QuizPage(): ReactElement {
       const token = sessionToken.current;
       const sentAt = Date.now();
       const { data, error } = token === null
-        ? await supabase.rpc("quiz_session_action", { _quiz_id: quizId, _action: "status" })
-        : await supabase.rpc("quiz_session_action", { _quiz_id: quizId, _action: "status", _token: token });
+        ? await getNeon().rpc("quiz_session_action", { _quiz_id: quizId, _action: "status" })
+        : await getNeon().rpc("quiz_session_action", { _quiz_id: quizId, _action: "status", _token: token });
       if (error !== null) {
         throw new Error(error.message);
       }
@@ -194,7 +193,7 @@ function QuizPage(): ReactElement {
       if (pendingReports.current.length > 0) {
         throw new Error("Check your connection. The interruption must be saved before requesting a retake.");
       }
-      const { error } = await supabase.rpc("quiz_session_action", { _quiz_id: quizId, _action: "request" });
+      const { error } = await getNeon().rpc("quiz_session_action", { _quiz_id: quizId, _action: "request" });
       if (error !== null) {
         throw new Error(error.message);
       }
@@ -235,7 +234,7 @@ function QuizPage(): ReactElement {
       }
       inFlight = true;
       const sentAt = Date.now();
-      const { data, error } = await supabase
+      const { data, error } = await getNeon()
         .rpc("quiz_session_action", { _quiz_id: quizId, _action: "heartbeat", _token: token })
         .abortSignal(AbortSignal.timeout(QUIZ_RPC_TIMEOUT_MS));
       inFlight = false;
@@ -286,9 +285,15 @@ function QuizPage(): ReactElement {
 
   const quiz = useQuery({
     queryKey: ["student-quiz", quizId],
-    refetchInterval: (query) => (query.state.data?.status === "live" && ready ? false : jitteredMs(8000, 4000)),
+    refetchInterval: (query) => {
+      const data = query.state.data;
+      if (data?.status === "live" && ready) {
+        return false;
+      }
+      return data?.found === true && data.status === "draft" ? jitteredMs(3000, 2000) : jitteredMs(8000, 4000);
+    },
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("student_get_quiz", { _quiz_id: quizId });
+      const { data, error } = await getNeon().rpc("student_get_quiz", { _quiz_id: quizId });
       if (error !== null) {
         throw new Error(error.message);
       }
@@ -301,30 +306,26 @@ function QuizPage(): ReactElement {
     quiz.data.file_deleted !== true &&
     quiz.data.status !== "live";
 
+  // Students in the lobby poll every few seconds (see refetchInterval above),
+  // so they enter soon after the admin starts the quiz.
+  const wasWaiting = useRef(false);
   useEffect(() => {
-    const cleanup = waitingForStart
-      ? subscribeToQuizStart(quizId, () => {
-          void queryClient.invalidateQueries({ queryKey: ["student-quiz", quizId] });
-          void queryClient.invalidateQueries({ queryKey: ["quiz-session", quizId] });
-        })
-      : null;
-    return () => {
-      if (cleanup !== null) {
-        cleanup();
-      }
-    };
+    if (wasWaiting.current && !waitingForStart) {
+      void queryClient.invalidateQueries({ queryKey: ["quiz-session", quizId] });
+    }
+    wasWaiting.current = waitingForStart;
   }, [waitingForStart, quizId, queryClient]);
 
   const myAttempt = useQuery({
     queryKey: ["my-attempt", quizId],
     enabled: quiz.data?.submitted === true,
     queryFn: async () => {
-      const { data: userData } = await supabase.auth.getUser();
+      const { data: userData } = await getNeon().auth.getUser();
       const userId = userData.user?.id;
       if (userId === undefined) {
         throw new Error("not signed in");
       }
-      const { data, error } = await supabase.from("attempts").select("answers, score, total")
+      const { data, error } = await getNeon().from("attempts").select("answers, score, total")
         .eq("quiz_id", quizId).eq("user_id", userId).maybeSingle();
       if (error !== null) {
         throw new Error(error.message);
@@ -361,7 +362,7 @@ function QuizPage(): ReactElement {
       if (token !== null) {
         // Refreshes the server's last-seen time so a recent connection gap does not reject the submission.
         const beat = await callRpcWithRetry(
-          () => supabase.rpc("quiz_session_action", { _quiz_id: quizId, _action: "heartbeat", _token: token })
+          () => getNeon().rpc("quiz_session_action", { _quiz_id: quizId, _action: "heartbeat", _token: token })
             .abortSignal(AbortSignal.timeout(QUIZ_RPC_TIMEOUT_MS)),
           500, 1, 4,
         );
@@ -370,7 +371,7 @@ function QuizPage(): ReactElement {
         }
       }
       return callRpcWithRetry(() =>
-        supabase.rpc("submit_attempt", {
+        getNeon().rpc("submit_attempt", {
           _quiz_id: quizId,
           _name: name,
           _roll: roll,
@@ -476,7 +477,7 @@ function QuizPage(): ReactElement {
     if (draft === null || token === null || draft.key === draftSaved.current || isBrowserOffline()) {
       return;
     }
-    const { error } = await supabase.rpc("save_attempt_draft", { _quiz_id: quizId, _token: token, _payload: draft.value });
+    const { error } = await getNeon().rpc("save_attempt_draft", { _quiz_id: quizId, _token: token, _payload: draft.value });
     if (error === null) {
       draftSaved.current = draft.key;
     }
@@ -620,7 +621,7 @@ function QuizPage(): ReactElement {
       }
       const sentAt = Date.now();
       const startData = await callRpcWithRetry(
-        () => supabase.rpc("quiz_session_action", { _quiz_id: quizId, _action: "begin", _name: name, _roll: roll }),
+        () => getNeon().rpc("quiz_session_action", { _quiz_id: quizId, _action: "begin", _name: name, _roll: roll }),
         350,
       );
       const access = quizSessionSchema.parse(startData);

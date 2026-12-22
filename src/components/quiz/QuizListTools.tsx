@@ -21,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 import {
   EMPTY_QUIZ_FILTER,
   QUIZ_STATUS_OPTIONS,
@@ -123,7 +123,7 @@ export function QuizFilterBar({
 }
 
 async function deleteQuizForever(quizId: string): Promise<void> {
-  const { data, error } = await supabase.from("quizzes").delete().eq("id", quizId).select("id");
+  const { data, error } = await getNeon().from("quizzes").delete().eq("id", quizId).select("id");
   if (error !== null) {
     throw new Error(error.message);
   }

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { ArrowLeft, Copy } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 import { EMPTY_QUIZ_FILTER, canPermanentlyDeleteQuiz, filterQuizzes } from "@/lib/quiz-filter";
 import type { QuizFilter } from "@/lib/quiz-filter";
 import { DeleteQuizButton, QuizFilterBar } from "./QuizListTools";
@@ -60,7 +60,7 @@ async function loadQuizzes(
   adminEmail: string | null,
   quizId: string | null,
 ): Promise<Array<QuizSummary>> {
-  let query = supabase
+  let query = getNeon()
     .from("quizzes")
     .select(QUIZ_COLUMNS)
     .order("created_at", { ascending: false });
@@ -77,7 +77,7 @@ async function loadQuizzes(
   if (data.length === 0) {
     return [];
   }
-  const { data: attempts, error: attemptsError } = await supabase
+  const { data: attempts, error: attemptsError } = await getNeon()
     .from("attempts")
     .select("quiz_id")
     .in(

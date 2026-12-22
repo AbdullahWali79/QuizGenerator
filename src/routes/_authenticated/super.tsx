@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 import { useMe } from "@/lib/session";
 import { EMPTY_ADMIN_FILTER, filterAdmins, isValidAdminEmail, normalizeAdminEmail } from "@/lib/admin-filter";
 import type { AdminFilter } from "@/lib/admin-filter";
@@ -108,9 +108,9 @@ function AdminsList({ onSelect }: { onSelect: (admin: { email: string; name: str
     queryKey: ["admins"],
     queryFn: async () => {
       const [a, q, t] = await Promise.all([
-        supabase.from("admins").select("email, display_name, active, created_at").order("created_at", { ascending: false }),
-        supabase.from("quizzes").select("id, admin_email"),
-        supabase.from("attempts").select("quiz_id"),
+        getNeon().from("admins").select("email, display_name, active, created_at").order("created_at", { ascending: false }),
+        getNeon().from("quizzes").select("id, admin_email"),
+        getNeon().from("attempts").select("quiz_id"),
       ]);
       if (a.error !== null) {
         throw new Error(a.error.message);
@@ -138,7 +138,7 @@ function AdminsList({ onSelect }: { onSelect: (admin: { email: string; name: str
       if (!isValidAdminEmail(clean)) {
         throw new Error("Enter a valid email address");
       }
-      const { error } = await supabase.from("admins").insert({ email: clean, display_name: name.trim() });
+      const { error } = await getNeon().from("admins").insert({ email: clean, display_name: name.trim() });
       if (error !== null) {
         throw new Error(error.code === "23505" ? "This admin already exists" : error.message);
       }
@@ -155,7 +155,7 @@ function AdminsList({ onSelect }: { onSelect: (admin: { email: string; name: str
   });
   const toggle = useMutation({
     mutationFn: async (args: { email: string; active: boolean }) => {
-      const { error } = await supabase.from("admins").update({ active: args.active }).eq("email", args.email);
+      const { error } = await getNeon().from("admins").update({ active: args.active }).eq("email", args.email);
       if (error !== null) {
         throw new Error(error.message);
       }
@@ -251,7 +251,7 @@ function StudentsPanel(): ReactElement {
   const all = useQuery({
     queryKey: ["all-attempts"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await getNeon()
         .from("attempts")
         .select("id, quiz_id, student_name, roll_number, email, score, total, submitted_at, quizzes(title, admin_email)")
         .order("submitted_at", { ascending: false });

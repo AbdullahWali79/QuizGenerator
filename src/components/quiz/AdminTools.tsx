@@ -30,7 +30,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 import {
   ADMIN_STATUS_OPTIONS,
   EMPTY_ADMIN_FILTER,
@@ -136,7 +136,7 @@ async function saveAdmin(admin: AdminRow, name: string, email: string): Promise<
   if (emailChanged && !isValidAdminEmail(cleanEmail)) {
     throw new Error("Enter a valid email address");
   }
-  const { data, error } = await supabase
+  const { data, error } = await getNeon()
     .from("admins")
     .update({ display_name: name.trim(), email: cleanEmail })
     .eq("email", admin.email)
@@ -254,7 +254,7 @@ async function deleteAdmin(admin: AdminRow): Promise<void> {
   if (!canDeleteAdmin(admin)) {
     throw new Error(OWNS_QUIZZES_MESSAGE);
   }
-  const { data, error } = await supabase.from("admins").delete().eq("email", admin.email).select("email");
+  const { data, error } = await getNeon().from("admins").delete().eq("email", admin.email).select("email");
   if (error !== null) {
     throw adminWriteError(error.message);
   }

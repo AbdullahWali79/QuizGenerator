@@ -4,7 +4,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 import { BrandLogo } from "@/components/quiz/BrandLogo";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 
 export function AppHeader({ subtitle, email }: { subtitle: string; email: string }): ReactElement {
   const queryClient = useQueryClient();
@@ -12,7 +12,7 @@ export function AppHeader({ subtitle, email }: { subtitle: string; email: string
   async function signOut(): Promise<void> {
     await queryClient.cancelQueries();
     queryClient.clear();
-    await supabase.auth.signOut();
+    await getNeon().auth.signOut();
     await navigate({ to: "/auth", replace: true });
   }
   return (

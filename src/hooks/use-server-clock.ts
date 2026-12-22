@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 import { quizSessionSchema } from "@/lib/quiz-session";
 import { clockOffsetMs } from "@/lib/server-clock";
 
@@ -12,7 +12,7 @@ export function useServerClockOffset(quizId: string): number {
     refetchOnWindowFocus: false,
     queryFn: async () => {
       const sentAt = Date.now();
-      const { data, error } = await supabase.rpc("quiz_session_action", { _quiz_id: quizId, _action: "status" });
+      const { data, error } = await getNeon().rpc("quiz_session_action", { _quiz_id: quizId, _action: "status" });
       if (error !== null) {
         throw new Error(error.message);
       }

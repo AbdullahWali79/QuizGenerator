@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 import { questionsSchema } from "@/lib/quiz-parse";
 import type { QuizQuestion } from "@/lib/quiz-parse";
 import { QuizOptionsEditor } from "./QuizOptionsEditor";
@@ -39,7 +39,7 @@ export function QuestionEditor({ quizId }: { quizId: string }): ReactElement {
   const detail = useQuery({
     queryKey: ["quiz-detail", quizId],
     queryFn: async (): Promise<Detail> => {
-      const { data, error } = await supabase
+      const { data, error } = await getNeon()
         .from("quizzes")
         .select("questions, answer_key, question_seconds, duration_minutes, questions_per_attempt, shuffle_questions, shuffle_options, requires_justification, status")
         .eq("id", quizId)
@@ -54,7 +54,7 @@ export function QuestionEditor({ quizId }: { quizId: string }): ReactElement {
   const save = useMutation({
     mutationFn: async (patch: Partial<Detail>) => {
       const body = patch.questions === undefined ? patch : { ...patch, question_count: patch.questions.length };
-      const { error } = await supabase.from("quizzes").update(body).eq("id", quizId);
+      const { error } = await getNeon().from("quizzes").update(body).eq("id", quizId);
       if (error !== null) {
         throw new Error(error.message);
       }

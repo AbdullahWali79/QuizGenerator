@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import type { ReactElement } from "react";
 import { BrandLogo } from "@/components/quiz/BrandLogo";
 import { GoogleButton } from "@/components/quiz/GoogleButton";
-import { supabase } from "@/integrations/supabase/client";
+import { getNeon } from "@/integrations/neon/client";
 import { RETURN_KEY } from "@/lib/session";
 
 interface PortfolioItem {
@@ -42,12 +42,12 @@ export function SignInCard(): ReactElement {
       void navigate({ to: "/dashboard", replace: true });
     }
     void (async (): Promise<void> => {
-      const { data } = await supabase.auth.getSession();
+      const { data } = await getNeon().auth.getSession();
       if (data.session !== null) {
         go();
       }
     })();
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data } = getNeon().auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_IN" && session !== null) {
         go();
       }

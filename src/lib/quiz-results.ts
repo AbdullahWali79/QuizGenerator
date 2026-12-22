@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Json } from "@/integrations/supabase/types";
+import type { Json } from "@/integrations/neon/types";
 
 export interface ResultBreakdown {
   total: number;
