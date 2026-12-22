@@ -20,6 +20,7 @@ export type Database = {
           created_at: string
           display_name: string
           email: string
+          logo: string
         }
         ComputedFields: never
         Insert: {
@@ -34,6 +35,27 @@ export type Database = {
           display_name?: string
           email?: string
         }
+        Relationships: []
+      }
+      package_payments: {
+        Row: {
+          account_holder: string
+          admin_email: string
+          amount: number
+          bank_name: string
+          created_at: string
+          ends_at: string | null
+          id: string
+          plan: string
+          review_note: string
+          reviewed_at: string | null
+          starts_at: string | null
+          status: string
+          transaction_id: string
+        }
+        ComputedFields: never
+        Insert: { [_ in never]: never }
+        Update: { [_ in never]: never }
         Relationships: []
       }
       app_config: {
@@ -276,6 +298,20 @@ export type Database = {
       save_attempt_draft: { Args: { _payload: Json; _quiz_id: string; _token: string }; Returns: undefined }
       interrupt_quiz_session: {
         Args: { _event_type: string; _question_index?: number; _quiz_id: string; _token: string }
+        Returns: undefined
+      }
+      active_plan: { Args: { p_email: string }; Returns: string | null }
+      delete_admin_quiz_files: { Args: { p_admin_email: string }; Returns: Json }
+      my_package: { Args: Record<PropertyKey, never>; Returns: Json }
+      quiz_logo: { Args: { p_quiz_id: string }; Returns: string | null }
+      request_package: {
+        Args: { p_account_holder: string; p_bank_name: string; p_plan: string; p_transaction_id: string }
+        Returns: string
+      }
+      review_package_payment: { Args: { p_approve: boolean; p_id: string; p_note?: string }; Returns: undefined }
+      set_admin_logo: { Args: { p_logo: string }; Returns: undefined }
+      set_payment_info: {
+        Args: { p_account_number: string; p_account_title: string; p_bank_name: string; p_note: string }
         Returns: undefined
       }
       is_active_admin: { Args: Record<PropertyKey, never>; Returns: boolean }

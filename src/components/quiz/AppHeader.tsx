@@ -6,7 +6,7 @@ import { BrandLogo } from "@/components/quiz/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { getNeon } from "@/integrations/neon/client";
 
-export function AppHeader({ subtitle, email }: { subtitle: string; email: string }): ReactElement {
+export function AppHeader({ subtitle, email, logo = "" }: { subtitle: string; email: string; logo?: string }): ReactElement {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   async function signOut(): Promise<void> {
@@ -19,7 +19,11 @@ export function AppHeader({ subtitle, email }: { subtitle: string; email: string
     <header className="border-b-4 border-brand-blue bg-card">
       <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
         <Link to="/dashboard" className="flex min-w-0 items-center gap-3">
-          <BrandLogo className="size-10" />
+          {logo === "" ? (
+            <BrandLogo className="size-10" />
+          ) : (
+            <img src={logo} alt="Logo" className="size-10 shrink-0 object-contain" />
+          )}
           <div className="min-w-0">
             <div className="font-display text-xl font-semibold text-primary">Quiz-WCIS</div>
             <div className="truncate text-xs text-muted-foreground">

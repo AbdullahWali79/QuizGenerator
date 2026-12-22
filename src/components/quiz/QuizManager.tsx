@@ -63,9 +63,12 @@ function copyLink(id: string): void {
 export function QuizManager({
   canCreate,
   adminFilter,
+  packageOpen = true,
 }: {
   canCreate: boolean;
   adminFilter: string | null;
+  // False when the admin's monthly package has run out: old quizzes stay usable, new ones cannot be made.
+  packageOpen?: boolean;
 }): ReactElement {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
@@ -225,7 +228,7 @@ export function QuizManager({
 
   return (
     <div className="space-y-6">
-      {canCreate ? (
+      {canCreate && packageOpen ? (
         <section className="rounded-xl border border-border bg-card p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-lg font-semibold">Create a new quiz</h2>

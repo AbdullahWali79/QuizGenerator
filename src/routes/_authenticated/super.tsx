@@ -5,7 +5,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft, Download, UserPlus } from "lucide-react";
 import { AdminFilterBar, DeleteAdminButton, EditAdminButton } from "@/components/quiz/AdminTools";
+import { AdminCleanup } from "@/components/quiz/AdminCleanup";
 import { AppHeader } from "@/components/quiz/AppHeader";
+import { PaymentsPanel } from "@/components/quiz/PaymentsPanel";
 import { SuperQuizDetail, SuperQuizTable } from "@/components/quiz/SuperQuizBrowser";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +18,7 @@ import { useMe } from "@/lib/session";
 import { EMPTY_ADMIN_FILTER, filterAdmins, isValidAdminEmail, normalizeAdminEmail } from "@/lib/admin-filter";
 import type { AdminFilter } from "@/lib/admin-filter";
 import { downloadCsv } from "@/lib/results-pdf";
+import { planName } from "@/lib/packages";
 
 export const Route = createFileRoute("/_authenticated/super")({
   head: () => ({
@@ -48,6 +51,7 @@ function SuperPage(): ReactElement {
             <TabsTrigger value="admins">Admins</TabsTrigger>
             <TabsTrigger value="quizzes">All quizzes</TabsTrigger>
             <TabsTrigger value="students">All students</TabsTrigger>
+            <TabsTrigger value="payments">Payments</TabsTrigger>
           </TabsList>
           <TabsContent value="admins" className="mt-6">
             <AdminsPanel />
@@ -57,6 +61,9 @@ function SuperPage(): ReactElement {
           </TabsContent>
           <TabsContent value="students" className="mt-6">
             <StudentsPanel />
+          </TabsContent>
+          <TabsContent value="payments" className="mt-6">
+            <PaymentsPanel />
           </TabsContent>
         </Tabs>
       </main>
@@ -82,13 +89,25 @@ function AdminQuizzes({ admin, onBack }: { admin: { email: string; name: string 
       <Button size="sm" variant="ghost" onClick={onBack}>
         <ArrowLeft className="size-4" /> All admins
       </Button>
-      <div>
-        <h2 className="font-display text-xl font-semibold">{admin.name}</h2>
-        <p className="break-all text-sm text-muted-foreground">{admin.email}</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="font-display text-xl font-semibold">{admin.name}</h2>
+          <p className="break-all text-sm text-muted-foreground">{admin.email}</p>
+        </div>
+        <AdminCleanup adminEmail={admin.email} />
       </div>
       <SuperQuizTable adminEmail={admin.email} onOpen={setQuizId} />
     </div>
   );
+}
+
+function packageLabel(rows: Array<{ plan: string; ends_at: string | null }>): string {
+  if (rows.length === 0) {
+    return "None";
+  }
+  const plan = rows.some((r) => r.plan === "pro") ? "pro" : "basic";
+  const last = rows.reduce((max, r) => (r.ends_at !== null && r.ends_at > max ? r.ends_at : max), "");
+  return `${planName(plan)} until ${new Date(last).toLocaleDateString()}`;
 }
 
 function AdminsPanel(): ReactElement {
@@ -107,10 +126,11 @@ function AdminsList({ onSelect }: { onSelect: (admin: { email: string; name: str
   const admins = useQuery({
     queryKey: ["admins"],
     queryFn: async () => {
-      const [a, q, t] = await Promise.all([
+      const [a, q, t, pay] = await Promise.all([
         getNeon().from("admins").select("email, display_name, active, created_at").order("created_at", { ascending: false }),
         getNeon().from("quizzes").select("id, admin_email"),
         getNeon().from("attempts").select("quiz_id"),
+        getNeon().from("package_payments").select("admin_email, plan, ends_at").eq("status", "approved").gt("ends_at", new Date().toISOString()),
       ]);
       if (a.error !== null) {
         throw new Error(a.error.message);
@@ -129,6 +149,7 @@ function AdminsList({ onSelect }: { onSelect: (admin: { email: string; name: str
         active: ad.active,
         quizzes: (q.data ?? []).filter((x) => x.admin_email === ad.email).length,
         attempts: (t.data ?? []).filter((x) => quizOwner.get(x.quiz_id) === ad.email).length,
+        package: packageLabel((pay.data ?? []).filter((x) => x.admin_email === ad.email)),
       }));
     },
   });
@@ -189,6 +210,7 @@ function AdminsList({ onSelect }: { onSelect: (admin: { email: string; name: str
               <th className="p-3">Admin</th>
               <th className="p-3">Quizzes</th>
               <th className="p-3">Student attempts</th>
+              <th className="p-3">Package</th>
               <th className="p-3">Active</th>
               <th className="p-3 text-right">Actions</th>
             </tr>
@@ -217,6 +239,7 @@ function AdminsList({ onSelect }: { onSelect: (admin: { email: string; name: str
                   </Button>
                 </td>
                 <td className="p-3">{a.attempts}</td>
+                <td className="p-3 text-xs">{a.package}</td>
                 <td className="p-3">
                   <Switch
                     checked={a.active}
@@ -234,7 +257,7 @@ function AdminsList({ onSelect }: { onSelect: (admin: { email: string; name: str
             ))}
             {admins.isSuccess && shownAdmins.length === 0 ? (
               <tr>
-                <td className="p-3 text-muted-foreground" colSpan={5}>
+                <td className="p-3 text-muted-foreground" colSpan={6}>
                   {allAdmins.length === 0 ? "No admins yet." : "No admins match this filter."}
                 </td>
               </tr>

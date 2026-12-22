@@ -75,6 +75,19 @@ function QuizPage(): ReactElement {
   const { quizId } = Route.useParams();
   const me = useMe();
   const queryClient = useQueryClient();
+  // The quiz owner's logo, only while their Pro package is open (docs/sql/0021_admin_packages.sql).
+  const ownerLogo = useQuery({
+    queryKey: ["quiz-logo", quizId],
+    staleTime: 10 * 60_000,
+    queryFn: async (): Promise<string> => {
+      const { data, error } = await getNeon().rpc("quiz_logo", { p_quiz_id: quizId });
+      if (error !== null) {
+        return "";
+      }
+      return data ?? "";
+    },
+  });
+  const logo = ownerLogo.data ?? "";
   const studentEmail = me.data?.email ?? "";
   const storageKey = studentEmail === "" ? null : progressKey(quizId, studentEmail);
   const [name, setName] = useState("");
@@ -791,6 +804,7 @@ function QuizPage(): ReactElement {
       <>
         {connectionLost ? <ConnectionLostBanner lastSeenAt={lastHeartbeatAt.current} now={now} /> : null}
         <QuizWatermark name={name} roll={roll} email={studentEmail} />
+        {logo === "" ? null : <img src={logo} alt="Logo" className="mx-auto mb-4 h-12 w-auto object-contain" />}
         <QuizQuestionRunner
         title={q.title ?? "Quiz"}
         questions={questions}
@@ -837,7 +851,7 @@ function QuizPage(): ReactElement {
 
   return (
     <div className="min-h-screen">
-      {!focusActive && <AppHeader subtitle="Student" email={me.data?.email ?? ""} />}
+      {!focusActive && <AppHeader subtitle="Student" email={me.data?.email ?? ""} logo={logo} />}
       <main className={`mx-auto px-4 py-8 ${focusActive ? "max-w-5xl" : "max-w-2xl"}`}>
         <QuizFocusMode active={focusActive} armed={q?.status === "live"} onViolation={reportViolation} onClose={() => { reportViolation("quiz_closed"); }}>
           {body()}
