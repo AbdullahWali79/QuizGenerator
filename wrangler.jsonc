@@ -1,9 +1,16 @@
 // Cloudflare Workers deploy settings. `npm run build` (nitro) merges this into
-// .output/server/wrangler.json and points `wrangler deploy` at that file.
-// The name must match the Worker connected in the Cloudflare dashboard.
+// .output/server/wrangler.json. The name must match the Worker connected in
+// the Cloudflare dashboard. `build` runs the app build before `wrangler deploy`
+// so Workers Builds works without a build command in the dashboard; main,
+// assets, no_bundle and rules point wrangler at nitro's output.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "quizgenerator",
   "compatibility_date": "2026-12-22",
   "compatibility_flags": ["nodejs_compat"],
+  "main": ".output/server/index.mjs",
+  "no_bundle": true,
+  "rules": [{ "type": "ESModule", "globs": ["**/*.mjs", "**/*.js"] }],
+  "assets": { "binding": "ASSETS", "directory": ".output/public" },
+  "build": { "command": "npm run build" },
 }
