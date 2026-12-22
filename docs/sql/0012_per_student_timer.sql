@@ -1,4 +1,4 @@
--- QuizCUI 0012: per-student quiz timer and "Add time" for live quizzes.
+-- Quiz-WCIS 0012: per-student quiz timer and "Add time" for live quizzes.
 -- Run ONCE in the Supabase SQL Editor (or ask Lovable to apply it), after 0008-0011. Safe to re-run.
 --
 -- 1. Each student's countdown starts when THEY first begin the quiz, not when the admin pressed Start.

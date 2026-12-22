@@ -7,9 +7,9 @@ import { useMe } from "@/lib/session";
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
-      { title: "Admin — QuizCUI" },
+      { title: "Admin — Quiz-WCIS" },
       { name: "description", content: "Manage your Excel quizzes and student results." },
-      { property: "og:title", content: "Admin — QuizCUI" },
+      { property: "og:title", content: "Admin — Quiz-WCIS" },
       { property: "og:description", content: "Manage your Excel quizzes and student results." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

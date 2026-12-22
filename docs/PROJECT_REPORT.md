@@ -1,7 +1,7 @@
-# Project Report — QuizFlow (`QuizCUI`)
+# Project Report — QuizFlow (`Quiz-WCIS`)
 
 ## 1. Executive Summary
-**QuizFlow** (`QuizCUI`) is a full-stack online quiz platform built with TanStack Start, React 19, TypeScript, and Supabase, and deployed to Cloudflare Workers. It allows instructors to upload Excel-based MCQ and True/False quizzes, run timed single-question assessments with fullscreen focus monitoring and server-enforced retake locks, and export PDF/CSV grade reports.
+**QuizFlow** (`Quiz-WCIS`) is a full-stack online quiz platform built with TanStack Start, React 19, TypeScript, and Supabase, and deployed to Cloudflare Workers. It allows instructors to upload Excel-based MCQ and True/False quizzes, run timed single-question assessments with fullscreen focus monitoring and server-enforced retake locks, and export PDF/CSV grade reports.
 
 ---
 

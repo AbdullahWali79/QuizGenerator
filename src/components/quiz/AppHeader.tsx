@@ -21,7 +21,7 @@ export function AppHeader({ subtitle, email }: { subtitle: string; email: string
         <Link to="/dashboard" className="flex min-w-0 items-center gap-3">
           <BrandLogo className="size-10" />
           <div className="min-w-0">
-            <div className="font-display text-xl font-semibold text-primary">QuizCUI</div>
+            <div className="font-display text-xl font-semibold text-primary">Quiz-WCIS</div>
             <div className="truncate text-xs text-muted-foreground">
               {subtitle} · {email}
             </div>

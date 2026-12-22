@@ -5,10 +5,10 @@ import { BrandLogo } from "@/components/quiz/BrandLogo";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — QuizCUI" },
-      { name: "description", content: "Privacy Policy for QuizCUI online quiz and assessment platform." },
-      { property: "og:title", content: "Privacy Policy — QuizCUI" },
-      { property: "og:description", content: "Privacy Policy for QuizCUI online quiz and assessment platform." },
+      { title: "Privacy Policy — Quiz-WCIS" },
+      { name: "description", content: "Privacy Policy for Quiz-WCIS online quiz and assessment platform." },
+      { property: "og:title", content: "Privacy Policy — Quiz-WCIS" },
+      { property: "og:description", content: "Privacy Policy for Quiz-WCIS online quiz and assessment platform." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -24,7 +24,7 @@ function PrivacyPage(): ReactElement {
           <div className="flex items-center justify-between gap-3">
             <Link to="/" className="flex items-center gap-2 font-display text-xl font-semibold text-primary hover:underline">
               <BrandLogo className="size-9" />
-              QuizCUI
+              Quiz-WCIS
             </Link>
             <Link to="/terms" className="text-sm text-primary hover:underline">
               Terms of Service
@@ -37,7 +37,7 @@ function PrivacyPage(): ReactElement {
         <section className="space-y-2 text-sm leading-relaxed">
           <h2 className="font-display text-lg font-semibold">1. Overview</h2>
           <p className="text-muted-foreground">
-            QuizCUI (&ldquo;QuizFlow&rdquo;) is an online quiz and academic assessment platform where instructors create
+            Quiz-WCIS by We Connect Innovative Solutions (&ldquo;QuizFlow&rdquo;) is an online quiz and academic assessment platform where instructors create
             timed quizzes from Excel spreadsheets and students sign in with Google to complete proctored assessments.
             This Privacy Policy explains what information we collect, how we use it, and how we protect it.
           </p>
@@ -54,7 +54,7 @@ function PrivacyPage(): ReactElement {
             <li>Your unique authentication user ID issued for session management.</li>
           </ul>
           <p className="text-muted-foreground">
-            QuizCUI does <strong>not</strong> request access to your Gmail messages, Google Drive files, contacts,
+            Quiz-WCIS does <strong>not</strong> request access to your Gmail messages, Google Drive files, contacts,
             calendar, or any sensitive or restricted Google scopes.
           </p>
         </section>
@@ -107,7 +107,7 @@ function PrivacyPage(): ReactElement {
         <section className="space-y-2 text-sm leading-relaxed">
           <h2 className="font-display text-lg font-semibold">6. Contact Us</h2>
           <p className="text-muted-foreground">
-            For privacy questions or data deletion requests, contact the QuizCUI administrator at{" "}
+            For privacy questions or data deletion requests, contact the Quiz-WCIS administrator at{" "}
             <a className="text-primary underline" href="mailto:i.alishba1342@gmail.com">
               i.alishba1342@gmail.com
             </a>
@@ -117,7 +117,7 @@ function PrivacyPage(): ReactElement {
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 text-xs text-muted-foreground">
           <Link to="/" className="text-primary hover:underline">
-            &larr; Back to QuizCUI Home
+            &larr; Back to Quiz-WCIS Home
           </Link>
           <Link to="/terms" className="text-primary hover:underline">
             View Terms of Service

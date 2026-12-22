@@ -6,10 +6,10 @@ import { useMe } from "@/lib/session";
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Dashboard — QuizCUI" },
-      { name: "description", content: "View your QuizCUI account and quiz access." },
-      { property: "og:title", content: "Dashboard — QuizCUI" },
-      { property: "og:description", content: "View your QuizCUI account and quiz access." },
+      { title: "Dashboard — Quiz-WCIS" },
+      { name: "description", content: "View your Quiz-WCIS account and quiz access." },
+      { property: "og:title", content: "Dashboard — Quiz-WCIS" },
+      { property: "og:description", content: "View your Quiz-WCIS account and quiz access." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

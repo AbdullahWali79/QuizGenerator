@@ -1,4 +1,4 @@
-# System Requirements Specification — QuizFlow (`QuizCUI`)
+# System Requirements Specification — QuizFlow (`Quiz-WCIS`)
 
 ## 1. Functional Requirements
 

@@ -38,10 +38,10 @@ import { ResultReviewDownload } from "@/components/quiz/ResultReviewDownload";
 export const Route = createFileRoute("/_authenticated/quiz/$quizId")({
   head: () => ({
     meta: [
-      { title: "Quiz — QuizCUI" },
-      { name: "description", content: "Enter your name and roll number to take a QuizCUI quiz." },
-      { property: "og:title", content: "Quiz — QuizCUI" },
-      { property: "og:description", content: "Enter your name and roll number to take a QuizCUI quiz." },
+      { title: "Quiz — Quiz-WCIS" },
+      { name: "description", content: "Enter your name and roll number to take a Quiz-WCIS quiz." },
+      { property: "og:title", content: "Quiz — Quiz-WCIS" },
+      { property: "og:description", content: "Enter your name and roll number to take a Quiz-WCIS quiz." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

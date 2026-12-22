@@ -217,7 +217,7 @@ function stampPages(doc: jsPDF, title: string): void {
       const pageTitleLines = z.array(z.string()).parse(doc.splitTextToSize(`Quiz: ${title}`, 182));
       doc.text(pageTitleLines[0] ?? "Quiz results", 14, 10);
     }
-    doc.text(`QuizCUI | Page ${page} of ${pages}`, 14, 289);
+    doc.text(`Quiz-WCIS (We Connect Innovative Solutions) | Page ${page} of ${pages}`, 14, 289);
   }
 }
 

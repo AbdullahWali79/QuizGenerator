@@ -1,7 +1,7 @@
-# Product Requirements Document (PRD) — QuizFlow (`QuizCUI`)
+# Product Requirements Document (PRD) — QuizFlow (`Quiz-WCIS`)
 
 ## 1. Product Vision
-QuizFlow (`QuizCUI`) enables teachers/admins to create and run timed online quizzes directly from Excel spreadsheets (or manual entry), while students sign in with Google to take proctored, distraction-minimized assessments and teachers export graded results and focus reports as PDF or CSV.
+QuizFlow (`Quiz-WCIS`) enables teachers/admins to create and run timed online quizzes directly from Excel spreadsheets (or manual entry), while students sign in with Google to take proctored, distraction-minimized assessments and teachers export graded results and focus reports as PDF or CSV.
 
 ---
 

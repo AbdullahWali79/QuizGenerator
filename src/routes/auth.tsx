@@ -5,9 +5,9 @@ import { SignInCard } from "@/components/quiz/SignInCard";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Login — QuizCUI" },
+      { title: "Login — Quiz-WCIS" },
       { name: "description", content: "Sign in with Google to start your quiz." },
-      { property: "og:title", content: "Login — QuizCUI" },
+      { property: "og:title", content: "Login — Quiz-WCIS" },
       { property: "og:description", content: "Sign in with Google to start your quiz." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -67,7 +67,8 @@ export function SignInCard(): ReactElement {
             height={560}
             className="mx-auto mb-4 h-32 w-auto object-contain"
           />
-          <h1 className="font-display text-4xl font-semibold text-primary">QuizCUI</h1>
+          <h1 className="font-display text-4xl font-semibold text-primary">Quiz-WCIS</h1>
+          <p className="mt-1 text-sm font-medium text-foreground">We Connect Innovative Solutions</p>
           <p className="mt-2 text-muted-foreground">
             Online quizzes — admins create quizzes from Excel, and students sign in with Google to take them.
           </p>

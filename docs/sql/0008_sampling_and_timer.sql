@@ -1,4 +1,4 @@
--- QuizCUI 0008: question-bank sampling validation, optional per-question timer, stable question assignment.
+-- Quiz-WCIS 0008: question-bank sampling validation, optional per-question timer, stable question assignment.
 -- Run ONCE in the Supabase SQL Editor, after migrations 0000-0007 (drizzle/migrations) have been applied.
 -- Safe to re-run: every statement is idempotent.
 

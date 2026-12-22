@@ -5,10 +5,10 @@ import { BrandLogo } from "@/components/quiz/BrandLogo";
 export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
-      { title: "Terms of Service — QuizCUI" },
-      { name: "description", content: "Terms of Service for using the QuizCUI online quiz platform." },
-      { property: "og:title", content: "Terms of Service — QuizCUI" },
-      { property: "og:description", content: "Terms of Service for using the QuizCUI online quiz platform." },
+      { title: "Terms of Service — Quiz-WCIS" },
+      { name: "description", content: "Terms of Service for using the Quiz-WCIS online quiz platform." },
+      { property: "og:title", content: "Terms of Service — Quiz-WCIS" },
+      { property: "og:description", content: "Terms of Service for using the Quiz-WCIS online quiz platform." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -24,7 +24,7 @@ function TermsPage(): ReactElement {
           <div className="flex items-center justify-between gap-3">
             <Link to="/" className="flex items-center gap-2 font-display text-xl font-semibold text-primary hover:underline">
               <BrandLogo className="size-9" />
-              QuizCUI
+              Quiz-WCIS
             </Link>
             <Link to="/privacy" className="text-sm text-primary hover:underline">
               Privacy Policy
@@ -37,7 +37,7 @@ function TermsPage(): ReactElement {
         <section className="space-y-2 text-sm leading-relaxed">
           <h2 className="font-display text-lg font-semibold">1. Acceptance of Terms</h2>
           <p className="text-muted-foreground">
-            By signing in to or using QuizCUI (&ldquo;QuizFlow&rdquo;), you agree to these Terms of Service and our{" "}
+            By signing in to or using Quiz-WCIS by We Connect Innovative Solutions (&ldquo;QuizFlow&rdquo;), you agree to these Terms of Service and our{" "}
             <Link to="/privacy" className="text-primary underline">
               Privacy Policy
             </Link>
@@ -48,7 +48,7 @@ function TermsPage(): ReactElement {
         <section className="space-y-2 text-sm leading-relaxed">
           <h2 className="font-display text-lg font-semibold">2. Permitted Educational Use &amp; Accounts</h2>
           <p className="text-muted-foreground">
-            QuizCUI is provided for educational quizzes, classroom tests, and institutional assessments. Users sign in
+            Quiz-WCIS is provided for educational quizzes, classroom tests, and institutional assessments. Users sign in
             with their own Google account. You must not impersonate another student or administrator, share an active
             quiz session across multiple devices, or attempt to extract hidden answer keys or interfere with platform
             security.
@@ -87,10 +87,10 @@ function TermsPage(): ReactElement {
         <section className="space-y-2 text-sm leading-relaxed">
           <h2 className="font-display text-lg font-semibold">5. Disclaimer &amp; Limitation of Liability</h2>
           <p className="text-muted-foreground">
-            QuizCUI is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis. While QuizCUI includes
+            Quiz-WCIS is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis. While Quiz-WCIS includes
             local progress auto-save and transient network retries, users remain responsible for maintaining a stable
             internet connection and submitting assessments before the quiz timer expires. To the maximum extent
-            permitted by law, QuizCUI and its operators are not liable for indirect or consequential damages arising
+            permitted by law, Quiz-WCIS and its operators are not liable for indirect or consequential damages arising
             from use of the service.
           </p>
         </section>
@@ -108,7 +108,7 @@ function TermsPage(): ReactElement {
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 text-xs text-muted-foreground">
           <Link to="/" className="text-primary hover:underline">
-            &larr; Back to QuizCUI Home
+            &larr; Back to Quiz-WCIS Home
           </Link>
           <Link to="/privacy" className="text-primary hover:underline">
             View Privacy Policy

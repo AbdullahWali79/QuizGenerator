@@ -1,4 +1,4 @@
-# System Architecture — QuizFlow (`QuizCUI`)
+# System Architecture — QuizFlow (`Quiz-WCIS`)
 
 ## 1. High-Level Architecture
 

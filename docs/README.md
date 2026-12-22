@@ -1,6 +1,6 @@
-# QuizFlow (`QuizCUI`) Documentation
+# QuizFlow (`Quiz-WCIS`) Documentation
 
-Welcome to the **QuizFlow** documentation folder. QuizFlow (branded in the UI as **QuizCUI**) is an online quiz management and proctored assessment web application built with **TanStack Start**, **React 19**, **TypeScript**, **Tailwind CSS v4**, and **Supabase** (PostgreSQL + Auth + RLS + RPCs), deployed on **Cloudflare Workers**.
+Welcome to the **QuizFlow** documentation folder. QuizFlow (branded in the UI as **Quiz-WCIS**) is an online quiz management and proctored assessment web application built with **TanStack Start**, **React 19**, **TypeScript**, **Tailwind CSS v4**, and **Supabase** (PostgreSQL + Auth + RLS + RPCs), deployed on **Cloudflare Workers**.
 
 ## Document Index
 

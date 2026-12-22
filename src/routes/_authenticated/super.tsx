@@ -20,9 +20,9 @@ import { downloadCsv } from "@/lib/results-pdf";
 export const Route = createFileRoute("/_authenticated/super")({
   head: () => ({
     meta: [
-      { title: "Super Admin — QuizCUI" },
+      { title: "Super Admin — Quiz-WCIS" },
       { name: "description", content: "Manage admins, all quizzes, and student records." },
-      { property: "og:title", content: "Super Admin — QuizCUI" },
+      { property: "og:title", content: "Super Admin — Quiz-WCIS" },
       { property: "og:description", content: "Manage admins, all quizzes, and student records." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
