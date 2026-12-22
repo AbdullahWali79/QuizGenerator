@@ -1,6 +1,10 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import type { ReactElement } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { AppHeader } from "@/components/quiz/AppHeader";
+import { PackagePanel } from "@/components/quiz/PackagePanel";
+import { useMyPackage } from "@/lib/packages";
 import { useMe } from "@/lib/session";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -19,6 +23,16 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 function Dashboard(): ReactElement {
   const { data, isLoading } = useMe();
+  const queryClient = useQueryClient();
+  const needsPackage = data?.role === "student" || data?.role === "inactive_admin";
+  const pkg = useMyPackage(needsPackage);
+  const opened = pkg.data?.plan !== null && pkg.data?.plan !== undefined;
+  // A verified payment makes this user an admin: read the role again so the admin page opens.
+  useEffect(() => {
+    if (needsPackage && opened) {
+      void queryClient.invalidateQueries({ queryKey: ["me"] });
+    }
+  }, [needsPackage, opened, queryClient]);
   if (isLoading || data === undefined) {
     return <div className="p-8 text-muted-foreground">Loading...</div>;
   }
@@ -31,7 +45,7 @@ function Dashboard(): ReactElement {
   return (
     <div className="min-h-screen">
       <AppHeader subtitle={data.role === "inactive_admin" ? "Admin (inactive)" : "Student"} email={data.email} />
-      <main className="mx-auto max-w-xl px-4 py-16 text-center">
+      <main className="mx-auto max-w-3xl px-4 py-16 text-center">
         <h1 className="font-display text-3xl font-semibold">
           {data.role === "inactive_admin" ? "Your admin account is deactivated" : "Welcome!"}
         </h1>
@@ -40,6 +54,13 @@ function Dashboard(): ReactElement {
             ? "Contact the super admin to reactivate your account."
             : "Open the quiz link shared by your teacher to take a quiz."}
         </p>
+        <div className="mt-10 text-left">
+          <p className="mb-3 text-center text-sm text-muted-foreground">
+            Teacher or institute? Buy a monthly package to create your own quizzes.
+          </p>
+          {pkg.error === null ? null : <p className="text-sm text-destructive">Could not load packages: {pkg.error.message}</p>}
+          {pkg.data === undefined ? null : <PackagePanel pkg={pkg.data} title="Create your own quizzes" />}
+        </div>
       </main>
     </div>
   );

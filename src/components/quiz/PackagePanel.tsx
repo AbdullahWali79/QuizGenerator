@@ -215,14 +215,14 @@ function LogoEditor({ pkg }: { pkg: MyPackage }): ReactElement {
   );
 }
 
-export function PackagePanel({ pkg }: { pkg: MyPackage }): ReactElement {
+export function PackagePanel({ pkg, title = "Your package" }: { pkg: MyPackage; title?: string }): ReactElement {
   const [showBuy, setShowBuy] = useState(false);
   const canBuy = pkg.pending === null;
   const buyOpen = canBuy && (pkg.plan === null || showBuy);
   return (
     <section className="space-y-4 rounded-xl border border-border bg-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-xl font-semibold">Your package</h2>
+        <h2 className="font-display text-xl font-semibold">{title}</h2>
         {pkg.plan !== null && canBuy ? (
           <Button size="sm" variant="outline" onClick={() => { setShowBuy(!showBuy); }}>
             {showBuy ? "Close" : "Renew or upgrade"}

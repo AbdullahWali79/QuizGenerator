@@ -5,7 +5,7 @@ A fresh branch is set up by running these files in order:
 
 1. `db/neon/0000_prelude.sql`
 2. `drizzle/migrations/0000_quiz_app_schema.sql` … `0007_random_questions_per_student.sql`
-3. `docs/sql/0008_sampling_and_timer.sql` … `0021_admin_packages.sql`
+3. `docs/sql/0008_sampling_and_timer.sql` … `0022_self_serve_packages.sql`
 4. `db/neon/9000_neon_auth_email.sql`
 5. `db/neon/9001_super_admin.sql` (super admin: cryptohawke01@gmail.com)
 
