@@ -1,0 +1,18 @@
+# Roadmap
+- [x] Super admin (firebaseprojectmine@gmail.com), admins, Excel quizzes, student Google login, PDF results, CSV export
+- [x] Restore missing Excel/PDF dependencies and verify publishing build, lint, and regression tests
+- [x] Convert all website text, notifications, validation messages, and metadata to English
+- [x] Add student fullscreen focus mode with keyboard shortcut blocking and exit recovery
+- [x] Record fullscreen/tab exits and show violation reports in admin results
+- [x] One question at a time with per-question timer
+- [x] Manual question add/remove and shuffle strategy settings for draft quizzes
+- [x] True/False quiz type with its own Excel template
+- [ ] Image questions with manual image upload and Image MCQ / Mixed Excel templates
+- [ ] Verify image quiz creation, student display, scoring and existing quiz tests
+- [x] Close interrupted quizzes with a beep and persist an approval-required lock across devices/reloads
+- [x] Student retake requests and owner/super-admin approve/reject controls
+- [x] Verify retake permissions, interruption detection and approved restart end-to-end
+- [ ] Optional justification mode, required student reasons and durable admin review
+- [ ] Verify justification rules, simple quiz compatibility and checks
+- [ ] Admin chooses questions per student; server assigns a random subset from uploaded bank and scores only assigned questions
+- [ ] Verify 50-to-10 selection and unchanged active attempts
