@@ -2,7 +2,6 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect } from "react";
 import type { ReactElement } from "react";
-import { BrandLogo } from "@/components/quiz/BrandLogo";
 import { GoogleButton } from "@/components/quiz/GoogleButton";
 import { getNeon } from "@/integrations/neon/client";
 import { RETURN_KEY } from "@/lib/session";
@@ -61,7 +60,13 @@ export function SignInCard(): ReactElement {
     <main className="grid min-h-screen place-items-center bg-background px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <BrandLogo className="mx-auto mb-4 size-24 shadow-md" />
+          <img
+            src="/weconnect-logo-full.png"
+            alt="WeConnect Innovative Solutions logo"
+            width={800}
+            height={560}
+            className="mx-auto mb-4 h-32 w-auto object-contain"
+          />
           <h1 className="font-display text-4xl font-semibold text-primary">QuizCUI</h1>
           <p className="mt-2 text-muted-foreground">
             Online quizzes — admins create quizzes from Excel, and students sign in with Google to take them.
@@ -98,7 +103,7 @@ export function SignInCard(): ReactElement {
                 rel="noopener noreferrer"
                 className="group flex flex-col items-center rounded-2xl border border-border bg-card p-3 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
               >
-                {/* Same size as the logo at the top of the page (size-24). */}
+                {/* Team photo, size-24 circle. */}
                 <div className="size-24 shrink-0 overflow-hidden rounded-full bg-muted shadow-md">
                   <img
                     src={item.image}
