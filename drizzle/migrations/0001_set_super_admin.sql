@@ -1,1 +1,1 @@
-INSERT INTO public.app_config (id, super_admin_email) VALUES (1, 'firebaseprojectmine@gmail.com') ON CONFLICT (id) DO UPDATE SET super_admin_email = EXCLUDED.super_admin_email;
+INSERT INTO public.app_config (id, super_admin_email) VALUES (1, 'cryptohawke01@gmail.com') ON CONFLICT (id) DO UPDATE SET super_admin_email = EXCLUDED.super_admin_email;
