@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { readSheet } from "read-excel-file/browser";
 import { toast } from "sonner";
-import { Copy, Play, Square, Trash2, Upload, BarChart3, Settings2 } from "lucide-react";
+import { Copy, Play, Square, Trash2, Upload, BarChart3, CopyPlus, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,6 +31,8 @@ import {
 import type { ReviewMode } from "@/lib/quiz-settings";
 import { saveQuizOptions } from "@/lib/quiz-options-api";
 import type { QuizOptionsPatch } from "@/lib/quiz-options-api";
+import { copyQuiz } from "@/lib/premium";
+import { PremiumTools } from "./PremiumTools";
 import { ResultsPanel } from "./ResultsPanel";
 import { QuestionEditor } from "./QuestionEditor";
 import { DeleteQuizButton, QuizFilterBar } from "./QuizListTools";
@@ -64,11 +66,14 @@ export function QuizManager({
   canCreate,
   adminFilter,
   packageOpen = true,
+  premium = false,
 }: {
   canCreate: boolean;
   adminFilter: string | null;
   // False when the admin's monthly package has run out: old quizzes stay usable, new ones cannot be made.
   packageOpen?: boolean;
+  // Premium package: AI questions, question bank, quiz copy, marking and question analysis.
+  premium?: boolean;
 }): ReactElement {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
@@ -217,6 +222,19 @@ export function QuizManager({
       }
     },
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["quizzes"] });
+      // Starting a quiz uses one of the package's quizzes.
+      void queryClient.invalidateQueries({ queryKey: ["my-package"] });
+    },
+    onError: (e) => {
+      toast.error(e.message);
+    },
+  });
+
+  const duplicate = useMutation({
+    mutationFn: copyQuiz,
+    onSuccess: () => {
+      toast.success("Copied as a new draft");
       void queryClient.invalidateQueries({ queryKey: ["quizzes"] });
     },
     onError: (e) => {
@@ -443,6 +461,8 @@ export function QuizManager({
         </section>
       ) : null}
 
+      {premium ? <PremiumTools drafts={(allQuizzes ?? []).filter((q) => q.status === "draft" && !q.file_deleted)} /> : null}
+
       <section className="space-y-3">
         <h2 className="font-display text-xl font-semibold">Quizzes</h2>
         {allQuizzes !== undefined && allQuizzes.length > 0 ? (
@@ -513,6 +533,11 @@ export function QuizManager({
                   }}
                 >
                   <Settings2 className="size-4" /> Manage questions
+                </Button>
+              ) : null}
+              {premium && !q.file_deleted ? (
+                <Button size="sm" variant="outline" disabled={duplicate.isPending} onClick={() => { duplicate.mutate(q.id); }}>
+                  <CopyPlus className="size-4" /> Copy quiz
                 </Button>
               ) : null}
               {q.file_deleted ? null : <AnswerKeyButton quizId={q.id} title={q.title} />}
@@ -586,7 +611,7 @@ export function QuizManager({
               {manageFor?.title ?? ""} — Manage questions
             </DialogTitle>
           </DialogHeader>
-          {manageFor === null ? null : <QuestionEditor quizId={manageFor.id} />}
+          {manageFor === null ? null : <QuestionEditor quizId={manageFor.id} premium={premium} />}
         </DialogContent>
       </Dialog>
 
@@ -606,6 +631,7 @@ export function QuizManager({
           </DialogHeader>
           {resultsFor === null ? null : (
             <ResultsPanel
+              premium={premium}
               quizId={resultsFor.id}
               title={resultsFor.title}
               adminEmail={resultsFor.admin_email}

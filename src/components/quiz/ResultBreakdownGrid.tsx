@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { formatScore } from "@/lib/quiz-results";
 import type { ResultBreakdown } from "@/lib/quiz-results";
 
 export function ResultBreakdownGrid({ breakdown }: { breakdown: ResultBreakdown }): ReactElement {
@@ -8,7 +9,7 @@ export function ResultBreakdownGrid({ breakdown }: { breakdown: ResultBreakdown 
     { label: "Correct", value: String(breakdown.correct) },
     { label: "Wrong", value: String(breakdown.wrong) },
     { label: "Skipped", value: String(breakdown.unattempted) },
-    { label: "Final score", value: `${breakdown.score} / ${breakdown.total}`, emphasis: true },
+    { label: breakdown.marked === undefined ? "Final score" : "Final marks", value: formatScore(breakdown), emphasis: true },
   ];
   return (
     <dl className="mt-6 grid grid-cols-2 gap-3 text-left sm:grid-cols-3" aria-label="Result breakdown">

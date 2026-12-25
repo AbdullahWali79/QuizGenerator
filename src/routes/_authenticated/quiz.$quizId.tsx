@@ -32,7 +32,9 @@ import type { StudentTiming } from "@/lib/quiz-deadline";
 import { clockOffsetMs } from "@/lib/server-clock";
 import { buildAttemptPayload } from "@/lib/quiz-justification";
 import { clearQuizProgress, loadQuizProgress, progressKey, saveQuizProgress } from "@/lib/quiz-progress";
-import { buildBreakdown, savedAnswers } from "@/lib/quiz-results";
+import { CertificateButton } from "@/components/quiz/CertificateButton";
+import { fetchQuizExtras } from "@/lib/premium";
+import { attemptBreakdown, savedAnswers } from "@/lib/quiz-results";
 import { ResultBreakdownGrid } from "@/components/quiz/ResultBreakdownGrid";
 import { ResultReviewDownload } from "@/components/quiz/ResultReviewDownload";
 
@@ -344,13 +346,20 @@ function QuizPage(): ReactElement {
       if (userId === undefined) {
         throw new Error("not signed in");
       }
-      const { data, error } = await getNeon().from("attempts").select("answers, score, total")
+      const { data, error } = await getNeon().from("attempts").select("*")
         .eq("quiz_id", quizId).eq("user_id", userId).maybeSingle();
       if (error !== null) {
         throw new Error(error.message);
       }
-      return data === null ? null : buildBreakdown(savedAnswers(data.answers), data.score, data.total);
+      return data === null ? null : attemptBreakdown({ ...data, answers: savedAnswers(data.answers) });
     },
+  });
+
+  // Marking rules before the start, and the certificate after submitting.
+  const extras = useQuery({
+    queryKey: ["quiz-extras", quizId, quiz.data?.submitted === true],
+    enabled: quiz.data?.found === true,
+    queryFn: () => fetchQuizExtras(quizId),
   });
 
   const submit = useMutation({
@@ -712,7 +721,21 @@ function QuizPage(): ReactElement {
               {q.score ?? 0} / {q.total ?? 0}
             </div>
           ) : <ResultBreakdownGrid breakdown={myAttempt.data} />}
-          <ResultReviewDownload quizId={quizId} />
+          {extras.data?.attempt?.certificate === true ? (
+            <div className="mt-6">
+              <CertificateButton
+                quizId={quizId}
+                label="Download certificate"
+                filename={`${q.title ?? ""}-${extras.data.attempt.roll_number}`}
+                certificates={[{
+                  student: extras.data.attempt.student_name, roll: extras.data.attempt.roll_number, quiz: q.title ?? "Quiz",
+                  marks: extras.data.attempt.marks, maxMarks: extras.data.attempt.max_marks,
+                  submittedAt: extras.data.attempt.submitted_at, issuer: extras.data.issuer,
+                }]}
+              />
+            </div>
+          ) : null}
+          <ResultReviewDownload quizId={quizId} marked={myAttempt.data?.marked} />
         </div>
       );
     }
@@ -765,6 +788,7 @@ function QuizPage(): ReactElement {
             Leaving this quiz, switching apps or tabs, or using restricted shortcuts closes your attempt. Admin approval is required to try again. Fullscreen is used where supported. Sound depends on your device settings.
           </p>
           {(q.min_submit_minutes ?? 0) > 0 ? <p className="mt-3 text-sm font-medium">You can submit this quiz only after {q.min_submit_minutes ?? 0} minutes from its start.</p> : null}
+          {(extras.data?.negative_marks ?? 0) > 0 ? <p className="mt-3 text-sm font-medium">Negative marking: each wrong answer takes off {extras.data?.negative_marks ?? 0} marks. Skipped questions lose nothing.</p> : null}
           {q.requires_justification === true ? <p className="mt-3 text-sm font-medium">This quiz requires a reason{(q.min_justification_words ?? 0) > 0 ? ` of at least ${q.min_justification_words ?? 0} words` : ""} for each selected answer. If time runs out without a reason, that answer is counted as unanswered. Reasons do not add extra marks.</p> : null}
           <div className="mt-5 space-y-3">
             <div>

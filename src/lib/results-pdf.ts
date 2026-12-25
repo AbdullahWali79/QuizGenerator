@@ -4,7 +4,7 @@ import { stampWatermark } from "@/lib/watermark";
 import { z } from "zod";
 import type { justificationResponsesSchema } from "./quiz-justification";
 import { gradeLabel } from "./quiz-parse";
-import { buildBreakdown, formatScore } from "./quiz-results";
+import { attemptBreakdown, classSummary, finalScore, formatScore, shownScore } from "./quiz-results";
 import { focusEventLabel } from "./quiz-session";
 import { formatDuration, pickStandouts } from "./quiz-standouts";
 import { flagText } from "./quiz-flags";
@@ -16,8 +16,11 @@ export interface ResultRow {
   student_name: string;
   roll_number: string;
   email: string;
+  // Correct answers and questions; marks and max_marks replace them when the quiz had its own marking.
   score: number;
   total: number;
+  marks?: number | null;
+  max_marks?: number | null;
   submitted_at: string;
   answers: ReadonlyArray<number>;
   focus_violations?: number;
@@ -52,8 +55,8 @@ export interface DisabledRow {
 // `rows` must not contain disabled students; they go in `disabled` and are listed without marks.
 export function createResultsPdf(title: string, adminEmail: string, rows: Array<ResultRow>, reports: Array<FocusReportRow> = [], disabled: Array<DisabledRow> = []): Promise<jsPDF> {
   const doc = new jsPDF();
-  const scored = rows.map((row) => ({ row, breakdown: buildBreakdown(row.answers, row.score, row.total) }));
-  const avg = scored.length === 0 ? 0 : scored.reduce((s, r) => s + r.breakdown.score, 0) / scored.length;
+  const scored = rows.map((row) => ({ row, breakdown: attemptBreakdown(row) }));
+  const summary = classSummary(rows);
   const total = rows[0]?.total ?? 0;
   doc.setFontSize(16);
   const titleLines = z.array(z.string()).parse(doc.splitTextToSize(`Quiz Result: ${title}`, 182));
@@ -61,7 +64,7 @@ export function createResultsPdf(title: string, adminEmail: string, rows: Array<
   const headerBottom = 18 + titleLines.length * 7;
   doc.setFontSize(10);
   doc.text(`Admin: ${adminEmail}`, 14, headerBottom + 2);
-  doc.text(`Students: ${rows.length}   Total questions: ${total}   Average: ${avg.toFixed(1)} / ${total}   Highest: ${Math.max(0, ...scored.map((item) => item.breakdown.score))} / ${total}`, 14, headerBottom + 8);
+  doc.text(`Students: ${rows.length}   Total questions: ${total}   Average: ${summary.average}   Highest: ${summary.highest}`, 14, headerBottom + 8);
   doc.text(`Generated: ${new Date().toLocaleString()}`, 14, headerBottom + 14);
   if (disabled.length > 0) {
     const absent = disabled.filter((row) => row.reason === "absent").length;
@@ -70,7 +73,8 @@ export function createResultsPdf(title: string, adminEmail: string, rows: Array<
 
   const buckets = [0, 0, 0, 0, 0];
   for (const r of scored) {
-    const idx = Math.min(4, Math.floor((r.breakdown.total === 0 ? 0 : r.breakdown.score / r.breakdown.total) * 5));
+    const shown = shownScore(r.breakdown);
+    const idx = Math.min(4, Math.floor((shown.total === 0 ? 0 : shown.score / shown.total) * 5));
     buckets[idx] = (buckets[idx] ?? 0) + 1;
   }
   const maxB = Math.max(1, ...buckets);
@@ -87,9 +91,9 @@ export function createResultsPdf(title: string, adminEmail: string, rows: Array<
     doc.text(labels[i] ?? "", x + 2, chartTop + chartH + 6);
   });
 
-  const sorted = scored.toSorted((a, b) => b.breakdown.score - a.breakdown.score);
+  const sorted = scored.toSorted((a, b) => shownScore(b.breakdown).score - shownScore(a.breakdown).score);
   let resultsTop = chartTop + chartH + 16;
-  const standouts = pickStandouts(rows);
+  const standouts = pickStandouts(rows.map((row) => ({ ...row, ...finalScore(row) })));
   if (standouts.length > 0) {
     doc.setFontSize(12);
     doc.text("Best, average and lowest student", 14, resultsTop);
@@ -127,7 +131,7 @@ export function createResultsPdf(title: string, adminEmail: string, rows: Array<
       String(breakdown.wrong),
       String(breakdown.unattempted),
       formatScore(breakdown),
-      gradeLabel(breakdown.score, breakdown.total),
+      gradeLabel(shownScore(breakdown).score, shownScore(breakdown).total),
       String(r.focus_violations ?? 0),
     ]),
     headStyles: { fillColor: [11, 79, 216] },
@@ -246,14 +250,15 @@ export function createJustificationsPdf(title: string, adminEmail: string, rows:
       doc.addPage();
     }
     const top = index === 0 ? headerBottom + 32 : 22;
-    const breakdown = buildBreakdown(row.answers, row.score, row.total);
+    const breakdown = attemptBreakdown(row);
+    const shown = shownScore(breakdown);
     doc.setFontSize(13);
     const nameLines = z.array(z.string()).parse(doc.splitTextToSize(`${index + 1}. ${row.student_name}`, 182));
     doc.text(nameLines, 14, top);
     const infoTop = top + nameLines.length * 6;
     doc.setFontSize(9);
     doc.text(`Roll No: ${row.roll_number}   Email: ${row.email}`, 14, infoTop);
-    doc.text(`Score: ${formatScore(breakdown)} (${gradeLabel(breakdown.score, breakdown.total)})   Submitted: ${new Date(row.submitted_at).toLocaleString()}`, 14, infoTop + 6);
+    doc.text(`Score: ${formatScore(breakdown)} (${gradeLabel(shown.score, shown.total)})   Submitted: ${new Date(row.submitted_at).toLocaleString()}`, 14, infoTop + 6);
     const responses = (row.justifications ?? []).toSorted((a, b) => a.question_index - b.question_index);
     const flags = new Map((row.question_flags ?? []).map((flag) => [flag.question_index, flag]));
     const unplaced = row.unplaced_flags ?? 0;

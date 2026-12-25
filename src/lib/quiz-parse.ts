@@ -6,6 +6,8 @@ export interface QuizQuestion {
   q: string;
   options: Array<string>;
   image?: string;
+  // Missing = 1 mark (docs/sql/0025_premium_package.sql).
+  marks?: number;
 }
 
 export interface ParsedQuiz {
@@ -27,7 +29,7 @@ export function isQuestionImage(source: string): boolean {
 }
 
 export const questionsSchema = z.array(z.object({
-  q: z.string(), options: z.array(z.string()), image: z.string().refine(isQuestionImage).optional(),
+  q: z.string(), options: z.array(z.string()), image: z.string().refine(isQuestionImage).optional(), marks: z.number().optional(),
 }));
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];

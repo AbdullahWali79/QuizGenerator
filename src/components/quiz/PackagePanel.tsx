@@ -2,12 +2,12 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CheckCircle2, Clock, CreditCard, ImagePlus, Trash2, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock, CreditCard, ImagePlus, Trash2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getNeon } from "@/integrations/neon/client";
-import { PLANS, formatRupees, planName, prepareLogo } from "@/lib/packages";
+import { PLANS, daysLeft, formatRupees, hasBranding, needsExpiryReminder, planName, prepareLogo } from "@/lib/packages";
 import type { MyPackage, PlanId } from "@/lib/packages";
 import { MAX_WATERMARK_LENGTH } from "@/lib/watermark";
 
@@ -15,8 +15,22 @@ function formatDate(value: string): string {
   return new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
 }
 
-function daysLeft(value: string): number {
-  return Math.max(0, Math.ceil((new Date(value).getTime() - Date.now()) / 86_400_000));
+function ExpiryReminder({ endsAt, onRenew }: { endsAt: string; onRenew: () => void }): ReactElement {
+  const left = daysLeft(endsAt);
+  return (
+    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
+      <AlertTriangle className="size-5 shrink-0 text-amber-600" />
+      <div className="min-w-0 flex-1 text-sm">
+        <p className="font-semibold">
+          {left <= 1 ? "Your package ends in less than a day" : `Your package ends in ${left} days`}
+        </p>
+        <p className="text-muted-foreground">
+          Renew before {formatDate(endsAt)} to keep starting quizzes. The new month is added after this one, so you lose no days.
+        </p>
+      </div>
+      <Button size="sm" onClick={onRenew}>Renew now</Button>
+    </div>
+  );
 }
 
 function StatusBanner({ pkg }: { pkg: MyPackage }): ReactElement {
@@ -30,6 +44,12 @@ function StatusBanner({ pkg }: { pkg: MyPackage }): ReactElement {
           <p className="text-sm text-muted-foreground">
             Open until {formatDate(pkg.endsAt)} ({left} day{left === 1 ? "" : "s"} left). Pay again before it ends to add another month.
           </p>
+          {pkg.quizLimit === null ? null : (
+            <p className="mt-1 text-sm font-medium">
+              {Math.min(pkg.quizzesUsed, pkg.quizLimit)} of {pkg.quizLimit} quizzes started this month
+              {pkg.studentLimit === null ? "" : `, up to ${pkg.studentLimit} students in each quiz`}
+            </p>
+          )}
         </div>
       </div>
     );
@@ -81,7 +101,7 @@ function BuyForm({ pkg }: { pkg: MyPackage }): ReactElement {
   const chosen = PLANS.find((p) => p.id === plan);
   return (
     <div className="space-y-5">
-      <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Package">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label="Package">
         {PLANS.map((p) => (
           <button
             key={p.id}
@@ -91,9 +111,9 @@ function BuyForm({ pkg }: { pkg: MyPackage }): ReactElement {
             onClick={() => {
               setPlan(p.id);
             }}
-            className={`rounded-xl border-2 p-4 text-left transition-colors ${plan === p.id ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/40"}`}
+            className={`flex flex-col rounded-xl border-2 p-4 text-left transition-colors ${plan === p.id ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/40"}`}
           >
-            <div className="flex items-baseline justify-between gap-2">
+            <div className="flex w-full items-baseline justify-between gap-2">
               <span className="font-display text-lg font-semibold">{p.name}</span>
               <span className="font-semibold text-primary">
                 {formatRupees(p.price)}
@@ -287,6 +307,9 @@ export function PackagePanel({ pkg, title = "Your package" }: { pkg: MyPackage; 
           </Button>
         ) : null}
       </div>
+      {pkg.endsAt !== null && !showBuy && needsExpiryReminder(pkg) ? (
+        <ExpiryReminder endsAt={pkg.endsAt} onRenew={() => { setShowBuy(true); }} />
+      ) : null}
       <StatusBanner pkg={pkg} />
       {pkg.pending === null ? null : (
         <div className="flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
@@ -309,8 +332,8 @@ export function PackagePanel({ pkg, title = "Your package" }: { pkg: MyPackage; 
         </div>
       )}
       {buyOpen ? <BuyForm pkg={pkg} /> : null}
-      {pkg.plan === "pro" ? <LogoEditor pkg={pkg} /> : null}
-      {pkg.plan === "pro" && pkg.watermark !== null ? <WatermarkEditor saved={pkg.watermark} /> : null}
+      {hasBranding(pkg.plan) ? <LogoEditor pkg={pkg} /> : null}
+      {hasBranding(pkg.plan) && pkg.watermark !== null ? <WatermarkEditor saved={pkg.watermark} /> : null}
     </section>
   );
 }

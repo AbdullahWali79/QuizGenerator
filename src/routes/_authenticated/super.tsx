@@ -18,6 +18,7 @@ import { useMe } from "@/lib/session";
 import { EMPTY_ADMIN_FILTER, filterAdmins, isValidAdminEmail, normalizeAdminEmail } from "@/lib/admin-filter";
 import type { AdminFilter } from "@/lib/admin-filter";
 import { downloadCsv } from "@/lib/results-pdf";
+import { finalScore } from "@/lib/quiz-results";
 import { planName } from "@/lib/packages";
 
 export const Route = createFileRoute("/_authenticated/super")({
@@ -105,7 +106,7 @@ function packageLabel(rows: Array<{ plan: string; ends_at: string | null }>): st
   if (rows.length === 0) {
     return "None";
   }
-  const plan = rows.some((r) => r.plan === "pro") ? "pro" : "basic";
+  const plan = ["premium", "pro"].find((id) => rows.some((r) => r.plan === id)) ?? "basic";
   const last = rows.reduce((max, r) => (r.ends_at !== null && r.ends_at > max ? r.ends_at : max), "");
   return `${planName(plan)} until ${new Date(last).toLocaleDateString()}`;
 }
@@ -276,7 +277,8 @@ function StudentsPanel(): ReactElement {
     queryFn: async () => {
       const { data, error } = await getNeon()
         .from("attempts")
-        .select("id, quiz_id, student_name, roll_number, email, score, total, submitted_at, quizzes(title, admin_email)")
+        // "*" also works before docs/sql/0025 adds marks and max_marks.
+        .select("*, quizzes(title, admin_email)")
         .order("submitted_at", { ascending: false });
       if (error !== null) {
         throw new Error(error.message);
@@ -304,8 +306,8 @@ function StudentsPanel(): ReactElement {
                 r.email,
                 r.quizzes?.title ?? "",
                 r.quizzes?.admin_email ?? "",
-                String(r.score),
-                String(r.total),
+                String(finalScore(r).score),
+                String(finalScore(r).total),
                 new Date(r.submitted_at).toLocaleString(),
               ]),
             );
@@ -339,7 +341,7 @@ function StudentsPanel(): ReactElement {
                   </button>
                   <div className="text-xs text-muted-foreground">{r.quizzes?.admin_email ?? ""}</div>
                 </td>
-                <td className="p-3 font-medium">{r.score} / {r.total}</td>
+                <td className="p-3 font-medium">{finalScore(r).score} / {finalScore(r).total}</td>
                 <td className="p-3 whitespace-nowrap text-xs">{new Date(r.submitted_at).toLocaleString()}</td>
               </tr>
             ))}

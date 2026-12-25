@@ -10,6 +10,7 @@ import { formatCountdown } from "@/lib/quiz-deadline";
 export interface RunnerQuestion {
   q: string;
   options: ReadonlyArray<string>;
+  marks?: number | undefined;
 }
 
 export interface QuizQuestionRunnerProps {
@@ -142,7 +143,9 @@ export function QuizQuestionRunner({
       <div className="my-auto space-y-4">
         <fieldset key={qi} className="rounded-xl border border-border bg-card p-5 shadow-xs">
           <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-            <span className="text-sm text-muted-foreground">Question {pos + 1} of {questions.length}</span>
+            <span className="text-sm text-muted-foreground">Question {pos + 1} of {questions.length}
+              {questions.some((entry) => entry.marks !== undefined) ? ` · ${item.marks ?? 1} ${(item.marks ?? 1) === 1 ? "mark" : "marks"}` : ""}
+            </span>
             {hasQuestionTimer ? (
               <span
                 data-testid="question-timer"

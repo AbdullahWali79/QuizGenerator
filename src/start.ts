@@ -26,8 +26,8 @@ const csrfMiddleware = createCsrfMiddleware({
 
 // requestMiddleware runs on every request; functionMiddleware only on server functions, where
 // client sendContext is unvalidated input. Append to these arrays, never replace them.
-// The app has no server functions that need the user's token: data goes from the
-// browser to the Neon Data API with the Neon Auth JWT.
+// Data goes from the browser to the Neon Data API with the Neon Auth JWT. The one server function
+// (src/lib/ai-questions.functions.ts) gets that JWT as input and lets the database check it.
 export const startInstance = createStart(() => ({
   requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));

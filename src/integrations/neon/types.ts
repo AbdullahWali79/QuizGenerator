@@ -86,6 +86,8 @@ export type Database = {
           score: number
           student_name: string
           submitted_at: string
+          marks: number | null
+          max_marks: number | null
           total: number
           user_id: string
         }
@@ -231,6 +233,22 @@ export type Database = {
           },
         ]
       }
+      question_bank: {
+        Row: {
+          admin_email: string
+          answer: number
+          chapter: string
+          created_at: string
+          id: string
+          question: NonNullable<Json>
+          subject: string
+        }
+        ComputedFields: never
+        // Written only through bank_save().
+        Insert: Record<PropertyKey, never>
+        Update: Record<PropertyKey, never>
+        Relationships: []
+      }
       quizzes: {
         Row: {
           admin_email: string
@@ -240,6 +258,8 @@ export type Database = {
           file_deleted: boolean
           id: string
           question_count: number
+          negative_marks: number
+          certificate_percent: number | null
           question_seconds: number
           questions: NonNullable<Json>
           questions_per_attempt: number | null
@@ -259,6 +279,8 @@ export type Database = {
           file_deleted?: boolean
           id?: string
           question_count?: number
+          negative_marks?: number
+          certificate_percent?: number | null
           question_seconds?: number
           questions?: NonNullable<Json>
           questions_per_attempt?: number | null
@@ -277,6 +299,8 @@ export type Database = {
           file_deleted?: boolean
           id?: string
           question_count?: number
+          negative_marks?: number
+          certificate_percent?: number | null
           question_seconds?: number
           questions?: NonNullable<Json>
           questions_per_attempt?: number | null
@@ -301,6 +325,11 @@ export type Database = {
         Args: { _event_type: string; _question_index?: number; _quiz_id: string; _token: string }
         Returns: undefined
       }
+      ai_quota: { Args: Record<PropertyKey, never>; Returns: Json }
+      bank_save: { Args: { p_chapter: string; p_items: Json; p_subject: string }; Returns: number }
+      bank_topics: { Args: Record<PropertyKey, never>; Returns: Json }
+      copy_quiz: { Args: { p_quiz_id: string }; Returns: string }
+      quiz_extras: { Args: { p_quiz_id: string }; Returns: Json }
       active_plan: { Args: { p_email: string }; Returns: string | null }
       delete_admin_quiz_files: { Args: { p_admin_email: string }; Returns: Json }
       my_package: { Args: Record<PropertyKey, never>; Returns: Json }

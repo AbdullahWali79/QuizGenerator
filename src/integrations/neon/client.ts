@@ -1,13 +1,6 @@
 import { createClient } from "@neon/neon-js/supabase";
 import type { Database } from "./types";
-
-// Neon project blue-paper-81749094, branch production. Both URLs are public:
-// access is guarded by the signed-in user's JWT and the tables' RLS policies,
-// never by hiding these addresses.
-const NEON_AUTH_URL =
-  "https://ep-dry-cherry-bikovxgs.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth";
-const NEON_DATA_API_URL =
-  "https://ep-dry-cherry-bikovxgs.apirest.c-5.ap-southeast-1.aws.neon.tech/neondb/rest/v1";
+import { NEON_AUTH_URL, NEON_DATA_API_URL } from "./urls";
 
 type NeonClient = ReturnType<typeof createClient<Database>>;
 

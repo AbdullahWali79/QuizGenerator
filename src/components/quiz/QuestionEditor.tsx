@@ -11,6 +11,9 @@ import { Switch } from "@/components/ui/switch";
 import { getNeon } from "@/integrations/neon/client";
 import { questionsSchema } from "@/lib/quiz-parse";
 import type { QuizQuestion } from "@/lib/quiz-parse";
+import { parseMarks } from "@/lib/quiz-results";
+import { MarkingEditor } from "./MarkingEditor";
+import { SaveToBank } from "./QuestionUse";
 import { QuizOptionsEditor } from "./QuizOptionsEditor";
 import { clampQuestionsPerStudent, parseQuestionSeconds, parseQuestionsPerStudent } from "@/lib/quiz-settings";
 
@@ -30,7 +33,13 @@ const detailSchema = z.object({
 
 type Detail = z.infer<typeof detailSchema>;
 
-export function QuestionEditor({ quizId }: { quizId: string }): ReactElement {
+// One mark is the default, so it is not stored.
+function withMarks(item: Detail["questions"][number], marks: number): Detail["questions"][number] {
+  const { marks: _old, ...rest } = item;
+  return marks === 1 ? rest : { ...rest, marks };
+}
+
+export function QuestionEditor({ quizId, premium = false }: { quizId: string; premium?: boolean }): ReactElement {
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
   const [options, setOptions] = useState(["", "", "", ""]);
@@ -59,9 +68,10 @@ export function QuestionEditor({ quizId }: { quizId: string }): ReactElement {
         throw new Error(error.message);
       }
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["quiz-detail", quizId] });
+    onSuccess: async () => {
       void queryClient.invalidateQueries({ queryKey: ["quizzes"] });
+      // Stay pending until the new questions are here, so the next edit never starts from the old list.
+      await queryClient.invalidateQueries({ queryKey: ["quiz-detail", quizId] });
     },
     onError: (e) => {
       toast.error(e.message);
@@ -186,6 +196,15 @@ export function QuestionEditor({ quizId }: { quizId: string }): ReactElement {
         {editable ? null : <p className="text-xs text-muted-foreground">Settings and questions can only be changed before the quiz starts.</p>}
       </section>
 
+      {premium ? (
+        <MarkingEditor
+          quizId={quizId}
+          editable={editable}
+          saving={save.isPending}
+          onMarksForAll={(marks) => { save.mutate({ questions: d.questions.map((item) => withMarks(item, marks)) }); }}
+        />
+      ) : null}
+
       <section className="space-y-2">
         <h3 className="font-medium">Questions ({d.questions.length})</h3>
         {d.questions.map((item, qi) => (
@@ -195,6 +214,31 @@ export function QuestionEditor({ quizId }: { quizId: string }): ReactElement {
               <p className="mt-1 break-words text-xs text-muted-foreground">
                 {item.options.map((o, oi) => `${LETTERS[oi] ?? String(oi + 1)}) ${o}${d.answer_key[qi] === oi ? " ✓" : ""}`).join("   ")}
               </p>
+              {premium && editable ? (
+                <label className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+                  Marks
+                  <Input
+                    key={item.marks ?? 1}
+                    type="number"
+                    min={0.25}
+                    max={100}
+                    step={0.25}
+                    className="h-8 w-20"
+                    aria-label={`Marks for question ${qi + 1}`}
+                    disabled={save.isPending}
+                    defaultValue={item.marks ?? 1}
+                    onBlur={(e) => {
+                      const marks = parseMarks(e.target.value);
+                      if (marks === null) {
+                        toast.error("Marks must be more than 0 and at most 100");
+                        e.target.value = String(item.marks ?? 1);
+                      } else if (marks !== (item.marks ?? 1)) {
+                        save.mutate({ questions: d.questions.map((other, i) => (i === qi ? withMarks(other, marks) : other)) });
+                      }
+                    }}
+                  />
+                </label>
+              ) : item.marks === undefined ? null : <p className="mt-1 text-xs text-muted-foreground">Marks: {item.marks}</p>}
             </div>
             {editable ? (
               <Button
@@ -217,6 +261,13 @@ export function QuestionEditor({ quizId }: { quizId: string }): ReactElement {
           </div>
         ))}
       </section>
+
+      {premium && d.questions.length > 0 ? (
+        <section className="space-y-3 rounded-lg border border-border p-4">
+          <h3 className="font-medium">Save these questions for later</h3>
+          <SaveToBank items={d.questions.map((question, index) => ({ question, answer: d.answer_key[index] ?? 0 }))} />
+        </section>
+      ) : null}
 
       {editable ? (
         <section className="space-y-3 rounded-lg border border-border p-4">

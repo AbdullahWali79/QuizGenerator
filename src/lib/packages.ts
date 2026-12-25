@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getNeon } from "@/integrations/neon/client";
 import type { Json } from "@/integrations/neon/types";
 
-export type PlanId = "basic" | "pro";
+export type PlanId = "basic" | "pro" | "premium";
 
 export interface Plan {
   id: PlanId;
@@ -13,14 +13,17 @@ export interface Plan {
   features: ReadonlyArray<string>;
 }
 
-// Prices must match public.plan_price() in docs/sql/0021_admin_packages.sql.
+// Prices must match public.plan_price() in docs/sql/0021_admin_packages.sql, and the Basic limits
+// must match public.stamp_package_limits() in docs/sql/0024_basic_limits.sql. Premium is added by
+// docs/sql/0025_premium_package.sql, which also holds the monthly AI limit.
 export const PLANS: ReadonlyArray<Plan> = [
   {
     id: "basic",
     name: "Basic",
     price: 1000,
     features: [
-      "Unlimited quizzes for one month",
+      "4 quizzes a month",
+      "Up to 40 students in each quiz",
       "MCQ and justification quizzes from Excel",
       "Shared timer, focus mode and retake approval",
       "Results, answer key and review PDFs, Excel/CSV export",
@@ -31,14 +34,33 @@ export const PLANS: ReadonlyArray<Plan> = [
     name: "Pro",
     price: 2000,
     features: [
-      "Everything in Basic",
+      "Everything in Basic, with unlimited quizzes and students",
       "Your own logo on your admin page",
       "Your own logo on the quiz page your students see",
       "Your own watermark on the quiz page and on all quiz PDFs",
       "Priority support from We Connect Innovative Solutions",
     ],
   },
+  {
+    id: "premium",
+    name: "Premium",
+    price: 3000,
+    features: [
+      "Everything in Pro",
+      "AI writes questions from a topic or PDF notes, 300 a month",
+      "Question bank by subject and chapter",
+      "Copy an old quiz in one click",
+      "Question analysis: hardest, easiest and most missed",
+      "Negative marking and marks for each question",
+      "Certificates with your logo for students who pass",
+    ],
+  },
 ];
+
+// Own logo and watermark.
+export function hasBranding(plan: PlanId | null | undefined): boolean {
+  return plan === "pro" || plan === "premium";
+}
 
 export function planName(id: string): string {
   return PLANS.find((p) => p.id === id)?.name ?? id;
@@ -71,6 +93,10 @@ export interface RejectedPayment {
 export interface MyPackage {
   plan: PlanId | null;
   endsAt: string | null;
+  // null means no limit (Pro, packages bought before the limits, or docs/sql/0024 not applied yet).
+  quizLimit: number | null;
+  studentLimit: number | null;
+  quizzesUsed: number;
   pending: PendingPayment | null;
   lastRejected: RejectedPayment | null;
   logo: string;
@@ -80,8 +106,11 @@ export interface MyPackage {
 }
 
 const myPackageSchema = z.object({
-  plan: z.enum(["basic", "pro"]).nullable(),
+  plan: z.enum(["basic", "pro", "premium"]).nullable(),
   ends_at: z.string().nullable(),
+  quiz_limit: z.number().nullish(),
+  student_limit: z.number().nullish(),
+  quizzes_used: z.number().optional(),
   pending: z
     .object({ plan: z.string(), amount: z.number(), transaction_id: z.string(), created_at: z.string() })
     .nullable(),
@@ -102,6 +131,9 @@ export function parseMyPackage(data: Json): MyPackage {
   return {
     plan: root.plan,
     endsAt: root.ends_at,
+    quizLimit: root.quiz_limit ?? null,
+    studentLimit: root.student_limit ?? null,
+    quizzesUsed: root.quizzes_used ?? 0,
     pending:
       root.pending === null
         ? null
@@ -128,6 +160,17 @@ export function parseMyPackage(data: Json): MyPackage {
       note: root.bank?.note ?? "",
     },
   };
+}
+
+export const EXPIRY_REMINDER_DAYS = 3;
+
+export function daysLeft(endsAt: string, now: number = Date.now()): number {
+  return Math.max(0, Math.ceil((new Date(endsAt).getTime() - now) / 86_400_000));
+}
+
+// endsAt already includes a renewed month, so a renewed package is not reminded early.
+export function needsExpiryReminder(pkg: Pick<MyPackage, "plan" | "endsAt" | "pending">, now: number = Date.now()): boolean {
+  return pkg.plan !== null && pkg.endsAt !== null && pkg.pending === null && daysLeft(pkg.endsAt, now) <= EXPIRY_REMINDER_DAYS;
 }
 
 export function useMyPackage(enabled: boolean): UseQueryResult<MyPackage> {

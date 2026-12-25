@@ -14,6 +14,7 @@ import {
   reviewUnavailableText,
 } from "@/lib/result-review";
 import { fetchQuizWatermark } from "@/lib/watermark";
+import type { Marks } from "@/lib/quiz-results";
 import type { AvailableReview } from "@/lib/result-review";
 
 const OUTCOME_STYLE = {
@@ -57,7 +58,7 @@ function ReviewPreview({ review }: { review: AvailableReview }): ReactElement {
 
 // Shown after a student submits. Review opens when the quiz's review setting allows it (right after submitting,
 // or once the quiz has ended); until then it says why and checks again now and then (spread out across 200 students).
-export function ResultReviewDownload({ quizId }: { quizId: string }): ReactElement | null {
+export function ResultReviewDownload({ quizId, marked }: { quizId: string; marked?: Marks | undefined }): ReactElement | null {
   const [showPreview, setShowPreview] = useState(false);
   const review = useQuery({
     queryKey: ["result-review", quizId],
@@ -98,7 +99,7 @@ export function ResultReviewDownload({ quizId }: { quizId: string }): ReactEleme
             }
             void (async (): Promise<void> => {
               try {
-                downloadReviewPdf(data, await fetchQuizWatermark(quizId));
+                downloadReviewPdf({ ...data, ...marked }, await fetchQuizWatermark(quizId));
               } catch {
                 toast.error("Could not create the PDF. Try again.");
               }

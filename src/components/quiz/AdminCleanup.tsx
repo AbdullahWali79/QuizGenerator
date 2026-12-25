@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { getNeon } from "@/integrations/neon/client";
+import { finalScore } from "@/lib/quiz-results";
 import { downloadCsv } from "@/lib/results-pdf";
 
 const cleanupResultSchema = z.object({ deleted: z.number(), live_skipped: z.number() });
@@ -27,7 +28,7 @@ function safeName(email: string): string {
 async function downloadAdminBackup(adminEmail: string): Promise<number> {
   const { data, error } = await getNeon()
     .from("attempts")
-    .select("student_name, roll_number, email, score, total, submitted_at, quizzes!inner(title, admin_email, created_at)")
+    .select("*, quizzes!inner(title, admin_email, created_at)")
     .eq("quizzes.admin_email", adminEmail)
     .order("submitted_at", { ascending: true });
   if (error !== null) {
@@ -36,7 +37,7 @@ async function downloadAdminBackup(adminEmail: string): Promise<number> {
   downloadCsv(
     `results-backup-${safeName(adminEmail)}.csv`,
     ["Quiz", "Quiz created", "Name", "Roll No", "Email", "Marks", "Total", "Percent", "Submitted"],
-    data.map((r) => [
+    data.map((r) => ({ ...r, ...finalScore(r) })).map((r) => [
       r.quizzes.title,
       new Date(r.quizzes.created_at).toLocaleDateString(),
       r.student_name,

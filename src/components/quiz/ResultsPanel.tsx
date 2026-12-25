@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getNeon } from "@/integrations/neon/client";
 import { gradeLabel, scoreBuckets } from "@/lib/quiz-parse";
-import { buildBreakdown, formatScore, savedAnswers } from "@/lib/quiz-results";
+import { attemptBreakdown, classSummary, finalScore, formatScore, savedAnswers, shownScore } from "@/lib/quiz-results";
 import { downloadJustificationsPdf, downloadResultsPdf } from "@/lib/results-pdf";
 import { fetchQuizWatermark } from "@/lib/watermark";
 import { focusEventLabel } from "@/lib/quiz-session";
@@ -18,16 +18,23 @@ import { AttendancePanel, attendanceKey } from "@/components/quiz/AttendancePane
 import { disableReasonLabel, fetchAttendance } from "@/lib/quiz-attendance";
 import type { DisabledRow } from "@/lib/results-pdf";
 import { justificationResponsesSchema } from "@/lib/quiz-justification";
+import { passesCertificate } from "@/lib/certificate";
+import { fetchQuizExtras } from "@/lib/premium";
+import { CertificateButton } from "@/components/quiz/CertificateButton";
+import { QuestionAnalysis } from "@/components/quiz/QuestionAnalysis";
 import { formatDuration, pickStandouts, timeTakenMs } from "@/lib/quiz-standouts";
 
 export function ResultsPanel({
   quizId,
   title,
   adminEmail,
+  premium = false,
 }: {
   quizId: string;
   title: string;
   adminEmail: string;
+  // Shows the question analysis, part of the Premium package.
+  premium?: boolean;
 }): ReactElement {
   const [downloading, setDownloading] = useState(false);
   const [reasonSearch, setReasonSearch] = useState("");
@@ -41,7 +48,8 @@ export function ResultsPanel({
       const [attempts, sessions] = await Promise.all([
         getNeon()
           .from("attempts")
-          .select("id, user_id, student_name, roll_number, email, score, total, submitted_at, justifications, answers")
+          // "*" also works before docs/sql/0025 adds marks and max_marks.
+          .select("*")
           .eq("quiz_id", quizId)
           .order("score", { ascending: false }),
         getNeon().from("quiz_student_sessions").select("user_id, started_at").eq("quiz_id", quizId),
@@ -53,11 +61,11 @@ export function ResultsPanel({
       const startedAt = new Map((sessions.data ?? []).map((session) => [session.user_id, session.started_at]));
       return attempts.data.map((row) => ({
         id: row.id, user_id: row.user_id, student_name: row.student_name, roll_number: row.roll_number,
-        email: row.email, score: row.score, total: row.total, submitted_at: row.submitted_at,
+        email: row.email, score: row.score, total: row.total, marks: row.marks, max_marks: row.max_marks, submitted_at: row.submitted_at,
         time_taken_ms: timeTakenMs(startedAt.get(row.user_id), row.submitted_at),
         answers: savedAnswers(row.answers),
         justifications: justificationResponsesSchema.parse(row.justifications),
-      }));
+      })).toSorted((a, b) => finalScore(b).score - finalScore(a).score);
     },
   });
   // Same query key as the Attendance section, so both share one request. Before docs/sql/0018 is applied
@@ -102,10 +110,14 @@ export function ResultsPanel({
   const flaggedRows = rows.map((row) => attachFlags(row, events));
   const reasonRows = flaggedRows.filter((row) => row.justifications.length > 0 && (needle === "" ||
     `${row.student_name} ${row.roll_number} ${row.email}`.toLowerCase().includes(needle)));
-  const avg = rows.length === 0 ? 0 : rows.reduce((s, r) => s + r.score, 0) / rows.length;
-  const highest = rows[0]?.score ?? 0;
+  const summary = classSummary(rows);
+  // Standouts and the chart use the marks when the quiz had its own marking.
+  const finalRows = rows.map((row) => ({ ...row, ...finalScore(row) }));
+  const extras = useQuery({ queryKey: ["quiz-extras", quizId], queryFn: () => fetchQuizExtras(quizId) });
+  const passMark = extras.data?.certificate_percent ?? null;
+  const passed = finalRows.filter((row) => passesCertificate(row.score, row.total, passMark));
   const total = rows[0]?.total ?? 0;
-  const standouts = pickStandouts(rows);
+  const standouts = pickStandouts(finalRows);
 
   return (
     <div className="min-w-0 space-y-4">
@@ -114,8 +126,8 @@ export function ResultsPanel({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Students" value={String(rows.length)} />
         <Stat label="Total questions" value={String(total)} />
-        <Stat label="Average" value={`${avg.toFixed(1)} / ${total}`} />
-        <Stat label="Highest" value={`${highest} / ${total}`} />
+        <Stat label="Average" value={summary.average} />
+        <Stat label="Highest" value={summary.highest} />
       </div>
       {standouts.length > 0 ? (
         <div className="grid gap-3 sm:grid-cols-3" aria-label="Best, average and lowest student">
@@ -142,7 +154,7 @@ export function ResultsPanel({
       ) : null}
       <div className="h-48 rounded-md border border-border bg-background p-2">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={scoreBuckets(rows)}>
+          <BarChart data={scoreBuckets(finalRows)}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
             <XAxis dataKey="range" fontSize={11} />
             <YAxis allowDecimals={false} fontSize={11} />
@@ -151,7 +163,18 @@ export function ResultsPanel({
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        {passMark === null ? null : (
+          <CertificateButton
+            quizId={quizId}
+            label={`Certificates PDF (${passed.length} passed)`}
+            filename={title}
+            certificates={passed.map((row) => ({
+              student: row.student_name, roll: row.roll_number, quiz: title, marks: row.score, maxMarks: row.total,
+              submittedAt: row.submitted_at, issuer: extras.data?.issuer ?? "",
+            }))}
+          />
+        )}
         <Button
           disabled={isLoading || reports.isPending || reports.isError || downloading || attendance.isPending}
           onClick={() => {
@@ -203,7 +226,7 @@ export function ResultsPanel({
               </tr>
             ) : null}
             {rows.map((r, i) => {
-              const breakdown = buildBreakdown(r.answers, r.score, r.total);
+              const breakdown = attemptBreakdown(r);
               return (
               <tr key={r.id} className="border-t border-border">
                 <td className="p-2">{i + 1}</td>
@@ -217,7 +240,7 @@ export function ResultsPanel({
                 <td className="p-2">{breakdown.wrong}</td>
                 <td className="p-2">{breakdown.unattempted}</td>
                 <td className="p-2 font-medium">{formatScore(breakdown)}</td>
-                <td className="p-2">{gradeLabel(breakdown.score, breakdown.total)}</td>
+                <td className="p-2">{gradeLabel(shownScore(breakdown).score, shownScore(breakdown).total)}</td>
                 <td className="p-2">{reports.isError ? "Unavailable" : reports.isPending ? "Loading..." : violationCount(r.email)}</td>
                 <td className="p-2 whitespace-nowrap text-xs">{new Date(r.submitted_at).toLocaleString()}</td>
               </tr>
@@ -226,6 +249,7 @@ export function ResultsPanel({
           </tbody>
         </table>
       </div>
+      {premium ? <QuestionAnalysis quizId={quizId} attempts={rows} /> : null}
       {disabledRows.length > 0 ? (
         <section className="space-y-2" aria-label="Disabled students">
           <h3 className="font-display text-xl font-semibold">Disabled students ({disabledRows.length})</h3>

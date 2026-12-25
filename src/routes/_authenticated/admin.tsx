@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { AppHeader } from "@/components/quiz/AppHeader";
 import { PackagePanel } from "@/components/quiz/PackagePanel";
 import { QuizManager } from "@/components/quiz/QuizManager";
-import { useMyPackage } from "@/lib/packages";
+import { hasBranding, useMyPackage } from "@/lib/packages";
 import { useMe } from "@/lib/session";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -31,11 +31,11 @@ function AdminPage(): ReactElement {
   }
   return (
     <div className="min-h-screen">
-      <AppHeader subtitle="Admin" email={data.email} logo={pkg.data?.plan === "pro" ? pkg.data.logo : ""} />
+      <AppHeader subtitle="Admin" email={data.email} logo={pkg.data !== undefined && hasBranding(pkg.data.plan) ? pkg.data.logo : ""} />
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
         {pkg.error === null ? null : <p className="text-sm text-destructive">Could not load your package: {pkg.error.message}</p>}
         {pkg.data === undefined ? null : <PackagePanel pkg={pkg.data} />}
-        <QuizManager canCreate adminFilter={data.email} packageOpen={pkg.data?.plan !== null && pkg.data?.plan !== undefined} />
+        <QuizManager canCreate adminFilter={data.email} packageOpen={pkg.data?.plan !== null && pkg.data?.plan !== undefined} premium={pkg.data?.plan === "premium"} />
       </main>
     </div>
   );
