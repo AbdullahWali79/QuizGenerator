@@ -22,6 +22,12 @@ export type Database = {
           email: string
           logo: string
           watermark: string
+          blocked_features: Array<string>
+          hide_student_watermark: boolean
+          hide_app_branding: boolean
+          package_quiz_limit: number | null
+          package_student_limit: number | null
+          package_ai_limit: number | null
         }
         ComputedFields: never
         Insert: {
@@ -333,6 +339,20 @@ export type Database = {
       active_plan: { Args: { p_email: string }; Returns: string | null }
       delete_admin_quiz_files: { Args: { p_admin_email: string }; Returns: Json }
       my_package: { Args: Record<PropertyKey, never>; Returns: Json }
+      quiz_branding: { Args: { p_quiz_id: string }; Returns: Json }
+      remove_admin_package: { Args: { p_email: string }; Returns: number }
+      set_admin_controls: {
+        Args: {
+          p_ai_limit: number | null
+          p_blocked: Array<string>
+          p_email: string
+          p_hide_app_branding: boolean
+          p_hide_student_watermark: boolean
+          p_quiz_limit: number | null
+          p_student_limit: number | null
+        }
+        Returns: undefined
+      }
       quiz_logo: { Args: { p_quiz_id: string }; Returns: string | null }
       quiz_watermark: { Args: { p_quiz_id: string }; Returns: string | null }
       request_package: {

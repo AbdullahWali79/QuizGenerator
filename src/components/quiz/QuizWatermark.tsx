@@ -13,14 +13,22 @@ export function watermarkBackground(lines: ReadonlyArray<string>): string {
   return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
 }
 
+export function watermarkLines(student: ReadonlyArray<string>, ownerText: string, hideStudent: boolean): Array<string> {
+  return hideStudent ? [ownerText] : [...student, ownerText];
+}
+
 // `ownerText` is the quiz owner's own watermark (Pro package), added under the student's identity.
-export function QuizWatermark({ name, roll, email, ownerText = "" }: { name: string; roll: string; email: string; ownerText?: string }): ReactElement {
+// The super admin can switch the identity off for one admin's quizzes (`hideStudent`).
+export function QuizWatermark({ name, roll, email, ownerText = "", hideStudent = false }: { name: string; roll: string; email: string; ownerText?: string; hideStudent?: boolean }): ReactElement | null {
+  if (hideStudent && ownerText === "") {
+    return null;
+  }
   return (
     <div
       aria-hidden="true"
       data-testid="quiz-watermark"
       className="pointer-events-none fixed inset-0 z-[60] select-none"
-      style={{ backgroundImage: watermarkBackground([`${name} · ${roll}`, email, ownerText]), backgroundRepeat: "repeat" }}
+      style={{ backgroundImage: watermarkBackground(watermarkLines([`${name} · ${roll}`, email], ownerText, hideStudent)), backgroundRepeat: "repeat" }}
     />
   );
 }

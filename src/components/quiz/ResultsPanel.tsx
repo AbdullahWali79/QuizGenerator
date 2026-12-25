@@ -10,13 +10,14 @@ import { getNeon } from "@/integrations/neon/client";
 import { gradeLabel, scoreBuckets } from "@/lib/quiz-parse";
 import { attemptBreakdown, classSummary, finalScore, formatScore, savedAnswers, shownScore } from "@/lib/quiz-results";
 import { downloadJustificationsPdf, downloadResultsPdf } from "@/lib/results-pdf";
+import type { DisabledRow, PdfBrand } from "@/lib/results-pdf";
+import { fetchQuizBranding } from "@/lib/admin-controls";
 import { fetchQuizWatermark } from "@/lib/watermark";
 import { focusEventLabel } from "@/lib/quiz-session";
 import { attachFlags, flagText } from "@/lib/quiz-flags";
 import { RetakeRequests } from "@/components/quiz/RetakeRequests";
 import { AttendancePanel, attendanceKey } from "@/components/quiz/AttendancePanel";
 import { disableReasonLabel, fetchAttendance } from "@/lib/quiz-attendance";
-import type { DisabledRow } from "@/lib/results-pdf";
 import { justificationResponsesSchema } from "@/lib/quiz-justification";
 import { passesCertificate } from "@/lib/certificate";
 import { fetchQuizExtras } from "@/lib/premium";
@@ -24,17 +25,22 @@ import { CertificateButton } from "@/components/quiz/CertificateButton";
 import { QuestionAnalysis } from "@/components/quiz/QuestionAnalysis";
 import { formatDuration, pickStandouts, timeTakenMs } from "@/lib/quiz-standouts";
 
+async function fetchPdfBrand(quizId: string): Promise<PdfBrand> {
+  const [watermark, branding] = await Promise.all([fetchQuizWatermark(quizId), fetchQuizBranding(quizId)]);
+  return { watermark, hideAppBranding: branding.hideAppBranding };
+}
+
 export function ResultsPanel({
   quizId,
   title,
   adminEmail,
-  premium = false,
+  analysis = false,
 }: {
   quizId: string;
   title: string;
   adminEmail: string;
   // Shows the question analysis, part of the Premium package.
-  premium?: boolean;
+  analysis?: boolean;
 }): ReactElement {
   const [downloading, setDownloading] = useState(false);
   const [reasonSearch, setReasonSearch] = useState("");
@@ -181,7 +187,7 @@ export function ResultsPanel({
             setDownloading(true);
             void (async (): Promise<void> => {
               try {
-                await downloadResultsPdf(title, adminEmail, rows.map((row) => ({ ...row, focus_violations: violationCount(row.email) })), events, disabledRows, await fetchQuizWatermark(quizId));
+                await downloadResultsPdf(title, adminEmail, rows.map((row) => ({ ...row, focus_violations: violationCount(row.email) })), events, disabledRows, await fetchPdfBrand(quizId));
               } catch (error) {
                 toast.error(error instanceof Error ? `Could not download PDF: ${error.message}` : "Could not download the report. Please try again.");
               } finally {
@@ -249,7 +255,7 @@ export function ResultsPanel({
           </tbody>
         </table>
       </div>
-      {premium ? <QuestionAnalysis quizId={quizId} attempts={rows} /> : null}
+      {analysis ? <QuestionAnalysis quizId={quizId} attempts={rows} /> : null}
       {disabledRows.length > 0 ? (
         <section className="space-y-2" aria-label="Disabled students">
           <h3 className="font-display text-xl font-semibold">Disabled students ({disabledRows.length})</h3>
@@ -274,7 +280,7 @@ export function ResultsPanel({
               onClick={() => {
                 void (async (): Promise<void> => {
                   try {
-                    downloadJustificationsPdf(title, adminEmail, flaggedRows, await fetchQuizWatermark(quizId));
+                    downloadJustificationsPdf(title, adminEmail, flaggedRows, await fetchPdfBrand(quizId));
                   } catch (error) {
                     toast.error(error instanceof Error ? `Could not download PDF: ${error.message}` : "Could not download the justifications. Please try again.");
                   }

@@ -295,7 +295,7 @@ export function SuperQuizDetail({
             ) : null}
           </section>
           <section className="rounded-xl border border-border bg-card p-5">
-            <ResultsPanel premium quizId={data.id} title={data.title} adminEmail={data.admin_email} />
+            <ResultsPanel analysis quizId={data.id} title={data.title} adminEmail={data.admin_email} />
           </section>
         </>
       )}

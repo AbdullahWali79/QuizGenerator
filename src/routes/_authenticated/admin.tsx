@@ -3,7 +3,8 @@ import type { ReactElement } from "react";
 import { AppHeader } from "@/components/quiz/AppHeader";
 import { PackagePanel } from "@/components/quiz/PackagePanel";
 import { QuizManager } from "@/components/quiz/QuizManager";
-import { hasBranding, useMyPackage } from "@/lib/packages";
+import { openFeatures } from "@/lib/admin-controls";
+import { useMyPackage } from "@/lib/packages";
 import { useMe } from "@/lib/session";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -29,13 +30,14 @@ function AdminPage(): ReactElement {
   if (data.role !== "admin") {
     return <Navigate to="/dashboard" replace />;
   }
+  const features = openFeatures(pkg.data?.plan, pkg.data?.blocked ?? []);
   return (
     <div className="min-h-screen">
-      <AppHeader subtitle="Admin" email={data.email} logo={pkg.data !== undefined && hasBranding(pkg.data.plan) ? pkg.data.logo : ""} />
+      <AppHeader subtitle="Admin" email={data.email} logo={features.has("logo") ? pkg.data?.logo ?? "" : ""} hideBrand={pkg.data?.hideAppBranding ?? false} />
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
         {pkg.error === null ? null : <p className="text-sm text-destructive">Could not load your package: {pkg.error.message}</p>}
         {pkg.data === undefined ? null : <PackagePanel pkg={pkg.data} />}
-        <QuizManager canCreate adminFilter={data.email} packageOpen={pkg.data?.plan !== null && pkg.data?.plan !== undefined} premium={pkg.data?.plan === "premium"} />
+        <QuizManager canCreate adminFilter={data.email} packageOpen={pkg.data?.plan !== null && pkg.data?.plan !== undefined} features={features} />
       </main>
     </div>
   );

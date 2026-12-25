@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getNeon } from "@/integrations/neon/client";
+import type { FeatureSet } from "@/lib/admin-controls";
 import { parseMarks } from "@/lib/quiz-results";
 
 interface MarkingPatch {
@@ -16,11 +17,13 @@ interface MarkingPatch {
 // Negative marking (draft only) and the certificate pass mark (any time), docs/sql/0025_premium_package.sql.
 export function MarkingEditor({
   quizId,
+  features,
   editable,
   saving,
   onMarksForAll,
 }: {
   quizId: string;
+  features: FeatureSet;
   editable: boolean;
   saving: boolean;
   onMarksForAll: (marks: number) => void;
@@ -56,6 +59,8 @@ export function MarkingEditor({
   return (
     <section className="space-y-3 rounded-lg border border-border p-4">
       <h3 className="font-medium">Marks and certificates</h3>
+      {features.has("marks") ? (
+        <>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <Label htmlFor="mark-all">Marks for every question</Label>
         <div className="flex gap-2">
@@ -100,6 +105,9 @@ export function MarkingEditor({
           }}
         />
       </div>
+        </>
+      ) : null}
+      {features.has("certificate") ? (
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <Label htmlFor="mark-certificate">Certificate from this percentage (blank = no certificates)</Label>
         <Input
@@ -123,6 +131,7 @@ export function MarkingEditor({
           }}
         />
       </div>
+      ) : null}
       <p className="text-xs text-muted-foreground">
         Skipped questions lose nothing, and a total never goes below 0. Students who pass download their certificate from the quiz page.
       </p>

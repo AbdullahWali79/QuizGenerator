@@ -12,6 +12,12 @@ import type { QuestionFlag } from "./quiz-flags";
 import { disableReasonLabel } from "./quiz-attendance";
 import type { DisableReason } from "./quiz-attendance";
 
+export interface PdfBrand {
+  // The admin's own watermark; "" = none.
+  watermark: string;
+  hideAppBranding: boolean;
+}
+
 export interface ResultRow {
   student_name: string;
   roll_number: string;
@@ -53,7 +59,7 @@ export interface DisabledRow {
 
 // Includes unsubmitted students' focus reports, independently of their scores.
 // `rows` must not contain disabled students; they go in `disabled` and are listed without marks.
-export function createResultsPdf(title: string, adminEmail: string, rows: Array<ResultRow>, reports: Array<FocusReportRow> = [], disabled: Array<DisabledRow> = []): Promise<jsPDF> {
+export function createResultsPdf(title: string, adminEmail: string, rows: Array<ResultRow>, reports: Array<FocusReportRow> = [], disabled: Array<DisabledRow> = [], hideAppBranding = false): Promise<jsPDF> {
   const doc = new jsPDF();
   const scored = rows.map((row) => ({ row, breakdown: attemptBreakdown(row) }));
   const summary = classSummary(rows);
@@ -209,11 +215,11 @@ export function createResultsPdf(title: string, adminEmail: string, rows: Array<
       rowPageBreak: "avoid",
     });
   }
-  stampPages(doc, title);
+  stampPages(doc, title, hideAppBranding);
   return Promise.resolve(doc);
 }
 
-function stampPages(doc: jsPDF, title: string): void {
+function stampPages(doc: jsPDF, title: string, hideAppBranding: boolean): void {
   const pages = doc.getNumberOfPages();
   for (let page = 1; page <= pages; page += 1) {
     doc.setPage(page);
@@ -222,12 +228,12 @@ function stampPages(doc: jsPDF, title: string): void {
       const pageTitleLines = z.array(z.string()).parse(doc.splitTextToSize(`Quiz: ${title}`, 182));
       doc.text(pageTitleLines[0] ?? "Quiz results", 14, 10);
     }
-    doc.text(`Quiz-WCIS (We Connect Innovative Solutions) | Page ${page} of ${pages}`, 14, 289);
+    doc.text(`${hideAppBranding ? "" : "Quiz-WCIS (We Connect Innovative Solutions) | "}Page ${page} of ${pages}`, 14, 289);
   }
 }
 
 // Student-wise reasons: one section per student (starting on a new page), each justified question with its reason.
-export function createJustificationsPdf(title: string, adminEmail: string, rows: Array<ResultRow>): jsPDF {
+export function createJustificationsPdf(title: string, adminEmail: string, rows: Array<ResultRow>, hideAppBranding = false): jsPDF {
   const doc = new jsPDF();
   const students = rows.filter((row) => (row.justifications ?? []).length > 0)
     .toSorted((a, b) => a.roll_number.localeCompare(b.roll_number, undefined, { numeric: true, sensitivity: "base" }));
@@ -299,7 +305,7 @@ export function createJustificationsPdf(title: string, adminEmail: string, rows:
       margin: { top: 18, bottom: 18, left: 14, right: 14 },
     });
   });
-  stampPages(doc, title);
+  stampPages(doc, title, hideAppBranding);
   return doc;
 }
 
@@ -316,16 +322,16 @@ function saveBlob(blob: Blob, filename: string): void {
   }, 30_000);
 }
 
-export async function downloadResultsPdf(title: string, adminEmail: string, rows: Array<ResultRow>, reports: Array<FocusReportRow>, disabled: Array<DisabledRow>, watermark: string): Promise<void> {
-  const doc = await createResultsPdf(title, adminEmail, rows, reports, disabled);
-  stampWatermark(doc, watermark);
+export async function downloadResultsPdf(title: string, adminEmail: string, rows: Array<ResultRow>, reports: Array<FocusReportRow>, disabled: Array<DisabledRow>, brand: PdfBrand): Promise<void> {
+  const doc = await createResultsPdf(title, adminEmail, rows, reports, disabled, brand.hideAppBranding);
+  stampWatermark(doc, brand.watermark);
   const safe = title.replaceAll(/[^a-z0-9]+/giu, "-").replaceAll(/^-+|-+$/gu, "").toLowerCase();
   saveBlob(doc.output("blob"), `result-${safe === "" ? "quiz" : safe}.pdf`);
 }
 
-export function downloadJustificationsPdf(title: string, adminEmail: string, rows: Array<ResultRow>, watermark: string): void {
-  const doc = createJustificationsPdf(title, adminEmail, rows);
-  stampWatermark(doc, watermark);
+export function downloadJustificationsPdf(title: string, adminEmail: string, rows: Array<ResultRow>, brand: PdfBrand): void {
+  const doc = createJustificationsPdf(title, adminEmail, rows, brand.hideAppBranding);
+  stampWatermark(doc, brand.watermark);
   const safe = title.replaceAll(/[^a-z0-9]+/giu, "-").replaceAll(/^-+|-+$/gu, "").toLowerCase();
   saveBlob(doc.output("blob"), `justifications-${safe === "" ? "quiz" : safe}.pdf`);
 }

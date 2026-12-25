@@ -57,11 +57,6 @@ export const PLANS: ReadonlyArray<Plan> = [
   },
 ];
 
-// Own logo and watermark.
-export function hasBranding(plan: PlanId | null | undefined): boolean {
-  return plan === "pro" || plan === "premium";
-}
-
 export function planName(id: string): string {
   return PLANS.find((p) => p.id === id)?.name ?? id;
 }
@@ -103,6 +98,9 @@ export interface MyPackage {
   // null until docs/sql/0023_admin_watermark.sql is applied.
   watermark: string | null;
   bank: BankDetails;
+  // Set by the super admin (docs/sql/0026_super_admin_controls.sql).
+  blocked: ReadonlyArray<string>;
+  hideAppBranding: boolean;
 }
 
 const myPackageSchema = z.object({
@@ -117,6 +115,8 @@ const myPackageSchema = z.object({
   last_rejected: z.object({ plan: z.string(), transaction_id: z.string(), review_note: z.string() }).nullable(),
   logo: z.string(),
   watermark: z.string().optional(),
+  blocked: z.array(z.string()).optional(),
+  hide_app_branding: z.boolean().optional(),
   bank: z
     .object({ bank_name: z.string(), account_title: z.string(), account_number: z.string(), note: z.string() })
     .nullable(),
@@ -153,6 +153,8 @@ export function parseMyPackage(data: Json): MyPackage {
           },
     logo: root.logo,
     watermark: root.watermark ?? null,
+    blocked: root.blocked ?? [],
+    hideAppBranding: root.hide_app_branding ?? false,
     bank: {
       bankName: root.bank?.bank_name ?? "",
       accountTitle: root.bank?.account_title ?? "",

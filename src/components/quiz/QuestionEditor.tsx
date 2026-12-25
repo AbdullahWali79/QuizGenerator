@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { getNeon } from "@/integrations/neon/client";
+import { NO_FEATURES } from "@/lib/admin-controls";
+import type { FeatureSet } from "@/lib/admin-controls";
 import { questionsSchema } from "@/lib/quiz-parse";
 import type { QuizQuestion } from "@/lib/quiz-parse";
 import { parseMarks } from "@/lib/quiz-results";
@@ -39,7 +41,7 @@ function withMarks(item: Detail["questions"][number], marks: number): Detail["qu
   return marks === 1 ? rest : { ...rest, marks };
 }
 
-export function QuestionEditor({ quizId, premium = false }: { quizId: string; premium?: boolean }): ReactElement {
+export function QuestionEditor({ quizId, features = NO_FEATURES }: { quizId: string; features?: FeatureSet }): ReactElement {
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
   const [options, setOptions] = useState(["", "", "", ""]);
@@ -196,8 +198,9 @@ export function QuestionEditor({ quizId, premium = false }: { quizId: string; pr
         {editable ? null : <p className="text-xs text-muted-foreground">Settings and questions can only be changed before the quiz starts.</p>}
       </section>
 
-      {premium ? (
+      {features.has("marks") || features.has("certificate") ? (
         <MarkingEditor
+          features={features}
           quizId={quizId}
           editable={editable}
           saving={save.isPending}
@@ -214,7 +217,7 @@ export function QuestionEditor({ quizId, premium = false }: { quizId: string; pr
               <p className="mt-1 break-words text-xs text-muted-foreground">
                 {item.options.map((o, oi) => `${LETTERS[oi] ?? String(oi + 1)}) ${o}${d.answer_key[qi] === oi ? " ✓" : ""}`).join("   ")}
               </p>
-              {premium && editable ? (
+              {features.has("marks") && editable ? (
                 <label className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
                   Marks
                   <Input
@@ -262,7 +265,7 @@ export function QuestionEditor({ quizId, premium = false }: { quizId: string; pr
         ))}
       </section>
 
-      {premium && d.questions.length > 0 ? (
+      {features.has("bank") && d.questions.length > 0 ? (
         <section className="space-y-3 rounded-lg border border-border p-4">
           <h3 className="font-medium">Save these questions for later</h3>
           <SaveToBank items={d.questions.map((question, index) => ({ question, answer: d.answer_key[index] ?? 0 }))} />

@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getNeon } from "@/integrations/neon/client";
-import { PLANS, daysLeft, formatRupees, hasBranding, needsExpiryReminder, planName, prepareLogo } from "@/lib/packages";
+import { openFeatures } from "@/lib/admin-controls";
+import { PLANS, daysLeft, formatRupees, needsExpiryReminder, planName, prepareLogo } from "@/lib/packages";
 import type { MyPackage, PlanId } from "@/lib/packages";
 import { MAX_WATERMARK_LENGTH } from "@/lib/watermark";
 
@@ -296,6 +297,7 @@ function WatermarkEditor({ saved }: { saved: string }): ReactElement {
 export function PackagePanel({ pkg, title = "Your package" }: { pkg: MyPackage; title?: string }): ReactElement {
   const [showBuy, setShowBuy] = useState(false);
   const canBuy = pkg.pending === null;
+  const features = openFeatures(pkg.plan, pkg.blocked);
   const buyOpen = canBuy && (pkg.plan === null || showBuy);
   return (
     <section className="space-y-4 rounded-xl border border-border bg-card p-5">
@@ -332,8 +334,8 @@ export function PackagePanel({ pkg, title = "Your package" }: { pkg: MyPackage; 
         </div>
       )}
       {buyOpen ? <BuyForm pkg={pkg} /> : null}
-      {hasBranding(pkg.plan) ? <LogoEditor pkg={pkg} /> : null}
-      {hasBranding(pkg.plan) && pkg.watermark !== null ? <WatermarkEditor saved={pkg.watermark} /> : null}
+      {features.has("logo") ? <LogoEditor pkg={pkg} /> : null}
+      {features.has("watermark") && pkg.watermark !== null ? <WatermarkEditor saved={pkg.watermark} /> : null}
     </section>
   );
 }

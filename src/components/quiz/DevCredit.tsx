@@ -1,11 +1,14 @@
 import { useLocation } from "@tanstack/react-router";
 import type { ReactElement } from "react";
+import { useMyPackage } from "@/lib/packages";
 
 const DEVELOPER_URL = "https://weconnectinnovativesolutions.com/";
 
 export function DevCredit(): ReactElement | null {
   const { pathname } = useLocation();
-  if (pathname.startsWith("/quiz/")) {
+  // Reads the package the admin page already loaded; it never asks for it itself.
+  const pkg = useMyPackage(false);
+  if (pathname.startsWith("/quiz/") || (pathname === "/admin" && pkg.data?.hideAppBranding === true)) {
     return null;
   }
   return (

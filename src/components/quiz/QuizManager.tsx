@@ -31,6 +31,8 @@ import {
 import type { ReviewMode } from "@/lib/quiz-settings";
 import { saveQuizOptions } from "@/lib/quiz-options-api";
 import type { QuizOptionsPatch } from "@/lib/quiz-options-api";
+import { NO_FEATURES } from "@/lib/admin-controls";
+import type { FeatureSet } from "@/lib/admin-controls";
 import { copyQuiz } from "@/lib/premium";
 import { PremiumTools } from "./PremiumTools";
 import { ResultsPanel } from "./ResultsPanel";
@@ -66,14 +68,14 @@ export function QuizManager({
   canCreate,
   adminFilter,
   packageOpen = true,
-  premium = false,
+  features = NO_FEATURES,
 }: {
   canCreate: boolean;
   adminFilter: string | null;
   // False when the admin's monthly package has run out: old quizzes stay usable, new ones cannot be made.
   packageOpen?: boolean;
-  // Premium package: AI questions, question bank, quiz copy, marking and question analysis.
-  premium?: boolean;
+  // AI questions, question bank, quiz copy, marking and question analysis this admin may use.
+  features?: FeatureSet;
 }): ReactElement {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
@@ -461,7 +463,7 @@ export function QuizManager({
         </section>
       ) : null}
 
-      {premium ? <PremiumTools drafts={(allQuizzes ?? []).filter((q) => q.status === "draft" && !q.file_deleted)} /> : null}
+      {features.has("ai") || features.has("bank") ? <PremiumTools features={features} drafts={(allQuizzes ?? []).filter((q) => q.status === "draft" && !q.file_deleted)} /> : null}
 
       <section className="space-y-3">
         <h2 className="font-display text-xl font-semibold">Quizzes</h2>
@@ -535,7 +537,7 @@ export function QuizManager({
                   <Settings2 className="size-4" /> Manage questions
                 </Button>
               ) : null}
-              {premium && !q.file_deleted ? (
+              {features.has("copy") && !q.file_deleted ? (
                 <Button size="sm" variant="outline" disabled={duplicate.isPending} onClick={() => { duplicate.mutate(q.id); }}>
                   <CopyPlus className="size-4" /> Copy quiz
                 </Button>
@@ -611,7 +613,7 @@ export function QuizManager({
               {manageFor?.title ?? ""} — Manage questions
             </DialogTitle>
           </DialogHeader>
-          {manageFor === null ? null : <QuestionEditor quizId={manageFor.id} premium={premium} />}
+          {manageFor === null ? null : <QuestionEditor quizId={manageFor.id} features={features} />}
         </DialogContent>
       </Dialog>
 
@@ -631,7 +633,7 @@ export function QuizManager({
           </DialogHeader>
           {resultsFor === null ? null : (
             <ResultsPanel
-              premium={premium}
+              analysis={features.has("analysis")}
               quizId={resultsFor.id}
               title={resultsFor.title}
               adminEmail={resultsFor.admin_email}

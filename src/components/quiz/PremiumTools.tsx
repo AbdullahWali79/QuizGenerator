@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { getNeon } from "@/integrations/neon/client";
+import type { FeatureSet } from "@/lib/admin-controls";
 import { MAX_AI_QUESTIONS, MAX_NOTES_LENGTH } from "@/lib/ai-questions";
 import type { AnsweredQuestion } from "@/lib/ai-questions";
 import { generateAiQuestions } from "@/lib/ai-questions.functions";
@@ -22,7 +23,7 @@ const DIFFICULTIES = ["easy", "medium", "hard"] as const;
 const LANGUAGES = ["English", "Urdu"] as const;
 const QUOTA_KEY = ["ai-quota"];
 
-function AiPanel({ drafts }: { drafts: ReadonlyArray<DraftQuiz> }): ReactElement {
+function AiPanel({ drafts, canSave }: { drafts: ReadonlyArray<DraftQuiz>; canSave: boolean }): ReactElement {
   const queryClient = useQueryClient();
   const [topic, setTopic] = useState("");
   const [notes, setNotes] = useState("");
@@ -127,7 +128,7 @@ function AiPanel({ drafts }: { drafts: ReadonlyArray<DraftQuiz> }): ReactElement
           <p className="text-sm">AI can make mistakes. Read each question and its marked answer, and untick what you do not want.</p>
           <QuestionChecklist items={items} chosen={chosen} onChange={setChosen} />
           <UseInQuiz items={picked} drafts={drafts} />
-          <SaveToBank items={picked} />
+          {canSave ? <SaveToBank items={picked} /> : null}
         </div>
       )}
     </div>
@@ -207,16 +208,16 @@ function BankPanel({ drafts }: { drafts: ReadonlyArray<DraftQuiz> }): ReactEleme
   );
 }
 
-export function PremiumTools({ drafts }: { drafts: ReadonlyArray<DraftQuiz> }): ReactElement {
+export function PremiumTools({ drafts, features }: { drafts: ReadonlyArray<DraftQuiz>; features: FeatureSet }): ReactElement {
   return (
     <section className="rounded-xl border border-border bg-card p-4">
-      <Tabs defaultValue="ai">
+      <Tabs defaultValue={features.has("ai") ? "ai" : "bank"}>
         <TabsList>
-          <TabsTrigger value="ai"><Sparkles className="mr-1.5 size-4" /> AI questions</TabsTrigger>
-          <TabsTrigger value="bank"><Library className="mr-1.5 size-4" /> Question bank</TabsTrigger>
+          {features.has("ai") ? <TabsTrigger value="ai"><Sparkles className="mr-1.5 size-4" /> AI questions</TabsTrigger> : null}
+          {features.has("bank") ? <TabsTrigger value="bank"><Library className="mr-1.5 size-4" /> Question bank</TabsTrigger> : null}
         </TabsList>
-        <TabsContent value="ai" className="mt-4"><AiPanel drafts={drafts} /></TabsContent>
-        <TabsContent value="bank" className="mt-4"><BankPanel drafts={drafts} /></TabsContent>
+        {features.has("ai") ? <TabsContent value="ai" className="mt-4"><AiPanel drafts={drafts} canSave={features.has("bank")} /></TabsContent> : null}
+        {features.has("bank") ? <TabsContent value="bank" className="mt-4"><BankPanel drafts={drafts} /></TabsContent> : null}
       </Tabs>
     </section>
   );

@@ -33,6 +33,7 @@ import { clockOffsetMs } from "@/lib/server-clock";
 import { buildAttemptPayload } from "@/lib/quiz-justification";
 import { clearQuizProgress, loadQuizProgress, progressKey, saveQuizProgress } from "@/lib/quiz-progress";
 import { CertificateButton } from "@/components/quiz/CertificateButton";
+import { fetchQuizBranding } from "@/lib/admin-controls";
 import { fetchQuizExtras } from "@/lib/premium";
 import { attemptBreakdown, savedAnswers } from "@/lib/quiz-results";
 import { ResultBreakdownGrid } from "@/components/quiz/ResultBreakdownGrid";
@@ -95,6 +96,11 @@ function QuizPage(): ReactElement {
     queryKey: ["quiz-watermark", quizId],
     staleTime: 10 * 60_000,
     queryFn: () => fetchQuizWatermark(quizId),
+  });
+  const branding = useQuery({
+    queryKey: ["quiz-branding", quizId],
+    staleTime: 10 * 60_000,
+    queryFn: () => fetchQuizBranding(quizId),
   });
   const studentEmail = me.data?.email ?? "";
   const storageKey = studentEmail === "" ? null : progressKey(quizId, studentEmail);
@@ -833,7 +839,7 @@ function QuizPage(): ReactElement {
     return (
       <>
         {connectionLost ? <ConnectionLostBanner lastSeenAt={lastHeartbeatAt.current} now={now} /> : null}
-        <QuizWatermark name={name} roll={roll} email={studentEmail} ownerText={ownerWatermark.data ?? ""} />
+        <QuizWatermark name={name} roll={roll} email={studentEmail} ownerText={ownerWatermark.data ?? ""} hideStudent={branding.data?.hideStudentWatermark ?? false} />
         {logo === "" ? null : <img src={logo} alt="Logo" className="mx-auto mb-4 h-12 w-auto object-contain" />}
         <QuizQuestionRunner
         title={q.title ?? "Quiz"}
@@ -881,7 +887,7 @@ function QuizPage(): ReactElement {
 
   return (
     <div className="min-h-screen">
-      {!focusActive && <AppHeader subtitle="Student" email={me.data?.email ?? ""} logo={logo} />}
+      {!focusActive && <AppHeader subtitle="Student" email={me.data?.email ?? ""} logo={logo} hideBrand={branding.isPending || (branding.data?.hideAppBranding ?? false)} />}
       <main className={`mx-auto px-4 py-8 ${focusActive ? "max-w-5xl" : "max-w-2xl"}`}>
         <QuizFocusMode active={focusActive} armed={q?.status === "live"} onViolation={reportViolation} onClose={() => { reportViolation("quiz_closed"); }}>
           {body()}

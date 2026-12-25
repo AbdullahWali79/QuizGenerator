@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft, Download, UserPlus } from "lucide-react";
 import { AdminFilterBar, DeleteAdminButton, EditAdminButton } from "@/components/quiz/AdminTools";
+import { AdminControlsButton } from "@/components/quiz/AdminControls";
 import { AdminCleanup } from "@/components/quiz/AdminCleanup";
 import { AppHeader } from "@/components/quiz/AppHeader";
 import { PaymentsPanel } from "@/components/quiz/PaymentsPanel";
@@ -250,6 +251,7 @@ function AdminsList({ onSelect }: { onSelect: (admin: { email: string; name: str
                 </td>
                 <td className="p-3">
                   <div className="flex justify-end gap-1">
+                    <AdminControlsButton email={a.email} packageText={a.package} />
                     <EditAdminButton admin={a} />
                     <DeleteAdminButton admin={a} />
                   </div>
